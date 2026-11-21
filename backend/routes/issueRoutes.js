@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 const Issue = require("../models/Issue");
+const Resident = require("../models/Resident");
 const { auth, adminOnly } = require("../middleware/auth");
 const upload = require("../middleware/upload");
 
@@ -27,9 +28,28 @@ console.log("Form data:", req.body);
         category,
         location,
       } = req.body;
+      // CHECK FOR EXISTING UNRESOLVED ISSUE
+const existingIssue = await Issue.findOne({
+  category,
+  "location.apartment": location?.apartment,
+  "location.block": location?.block,
+  "location.floor": Number(location?.floor),
+  "location.roomNumber": location?.roomNumber,
+  status: { $ne: "Resolved" },
+});
+
+if (existingIssue) {
+  return res.status(409).json({
+    success: false,
+    duplicate: true,
+    message: "A similar unresolved issue already exists at this location.",
+    issue: existingIssue,
+  });
+}
 
       const issue = new Issue({
-        title,
+  reportedBy: req.user.id,
+  title,
         description,
         category,
         location: {
@@ -65,11 +85,53 @@ console.log("Form data:", req.body);
 // ==================================
 // GET ALL ISSUES
 // ==================================
-router.get("/", async (req, res) => {
+// ==================================
+// GET ALL ISSUES - ADMIN VIEW
+// ==================================
+router.get("/", auth, async (req, res) => {
   try {
-    const issues = await Issue.find().sort({
-      createdAt: -1,
-    });
+    let query = Issue.find();
+
+    if (req.user.role === "admin") {
+      // Admins can see the resident's verified details
+      query = query.populate(
+        "reportedBy",
+        "name email phone residence"
+      );
+    } else if (req.user.role === "resident") {
+      // Residents can see community issues, but not personal details
+      query = query.select("-reportedBy");
+    } else {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied",
+      });
+    }
+
+    const issues = await query.sort({ createdAt: -1 });
+
+if (req.user.role === "admin") {
+  for (const issue of issues) {
+    if (issue.reportedBy) {
+      const officialResident = await Resident.findOne({
+        email: issue.reportedBy.email,
+      });
+
+      if (officialResident) {
+        issue.set(
+          "reportedBy.phone",
+          officialResident.phone || ""
+        );
+
+        issue.set("reportedBy.residence", {
+          apartment: officialResident.society,
+          block: officialResident.block,
+          roomNumber: officialResident.flatNumber,
+        });
+      }
+    }
+  }
+}
 
     res.status(200).json({
       success: true,
@@ -81,6 +143,31 @@ router.get("/", async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to fetch issues",
+    });
+  }
+});
+  // ==================================
+// GET MY UNRESOLVED ISSUES
+// ==================================
+router.get("/my/unresolved", auth, async (req, res) => {
+  try {
+    const issues = await Issue.find({
+      reportedBy: req.user.id,
+      status: { $ne: "Resolved" },
+    }).sort({
+      createdAt: -1,
+    });
+
+    res.status(200).json({
+      success: true,
+      issues,
+    });
+  } catch (error) {
+    console.error("Get my unresolved issues error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch your unresolved issues",
     });
   }
 });

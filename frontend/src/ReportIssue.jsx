@@ -20,6 +20,7 @@ function ReportIssue({ view = "report" }) {
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraStream, setCameraStream] = useState(null);
   const videoRef = useRef(null);
+  const [duplicateIssue, setDuplicateIssue] = useState(null);
   useEffect(() => {
   if (cameraOpen && cameraStream && videoRef.current) {
     videoRef.current.srcObject = cameraStream;
@@ -169,6 +170,7 @@ function ReportIssue({ view = "report" }) {
     setLoading(true);
     setMessage("");
     setError("");
+    setDuplicateIssue(null);
 
     try {
       // FORM DATA FOR IMAGE UPLOAD
@@ -225,14 +227,21 @@ function ReportIssue({ view = "report" }) {
 
         await fetchIssues();
       }
-    } catch (err) {
-      console.error("Create issue error:", err);
+    }   catch (err) {
+  console.error("Create issue error:", err);
 
-      setError(
-        err.response?.data?.message ||
-          "Unable to report issue."
-      );
-    } finally {
+  if (err.response?.status === 409 && err.response?.data?.duplicate) {
+    setDuplicateIssue(err.response.data.issue);
+    setError(
+      "A similar unresolved issue already exists at this location."
+    );
+  } else {
+    setError(
+      err.response?.data?.message ||
+        "Unable to report issue."
+    );
+  }
+} finally {
       setLoading(false);
     }
   };
@@ -656,6 +665,7 @@ function ReportIssue({ view = "report" }) {
           )}
 
           {/* ERROR MESSAGE */}
+                    {/* ERROR MESSAGE */}
           {error && (
             <p
               style={{
@@ -668,6 +678,35 @@ function ReportIssue({ view = "report" }) {
             >
               {error}
             </p>
+          )}
+
+          {/* EXISTING DUPLICATE ISSUE */}
+          {duplicateIssue && (
+            <div
+              style={{
+                background: "#FFF4E5",
+                border: "1px solid #F5C27A",
+                padding: "16px",
+                borderRadius: "10px",
+                marginTop: "12px",
+                color: "#333",
+              }}
+            >
+              <h3>Existing Issue Found</h3>
+
+              <p><strong>Title:</strong> {duplicateIssue.title}</p>
+              <p><strong>Category:</strong> {duplicateIssue.category}</p>
+              <p><strong>Description:</strong> {duplicateIssue.description}</p>
+              <p>
+                <strong>Location:</strong>{" "}
+                {duplicateIssue.location?.apartment}, Block{" "}
+                {duplicateIssue.location?.block}, Floor{" "}
+                {duplicateIssue.location?.floor}, Room{" "}
+                {duplicateIssue.location?.roomNumber}
+              </p>
+              <p><strong>Status:</strong> {duplicateIssue.status}</p>
+              <p><strong>Upvotes:</strong> {duplicateIssue.upvotes}</p>
+            </div>
           )}
 
           {/* SUBMIT */}

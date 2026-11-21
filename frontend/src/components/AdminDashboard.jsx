@@ -1,4 +1,4 @@
-
+import "./AdminDashboard.css";
 import { useEffect, useState } from "react";
 import api from "../api/axios";
 
@@ -22,6 +22,20 @@ const [residentForm, setResidentForm] = useState({
   block: "",
   flatNumber: "",
 });
+// SERVICE PROVIDER MANAGEMENT
+const [providers, setProviders] = useState([]);
+const [providerLoading, setProviderLoading] = useState(false);
+const [providerError, setProviderError] = useState("");
+
+const [providerForm, setProviderForm] = useState({
+  name: "",
+  email: "",
+  phone: "",
+  serviceCategory: "",
+  experience: "",
+  description: "",
+  society: "",
+});
 
   // FETCH ISSUES
   const fetchIssues = async () => {
@@ -30,7 +44,7 @@ const [residentForm, setResidentForm] = useState({
       setError("");
 
       const response = await api.get("/issues");
-
+      console.log("ADMIN ISSUE DATA:", response.data.issues);
       setIssues(response.data.issues || []);
     } catch (err) {
       console.error("Admin fetch error:", err);
@@ -57,6 +71,80 @@ const [residentForm, setResidentForm] = useState({
     );
   } finally {
     setResidentLoading(false);
+  }
+};
+const fetchProviders = async () => {
+  try {
+    setProviderLoading(true);
+    setProviderError("");
+
+    const response = await api.get("/admin/providers");
+
+    if (response.data.success) {
+      setProviders(response.data.providers);
+    }
+  } catch (err) {
+    setProviderError(
+      err.response?.data?.message || "Failed to load service providers"
+    );
+  } finally {
+    setProviderLoading(false);
+  }
+};
+const handleProviderSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    setProviderError("");
+
+    const response = await api.post("/admin/providers", {
+      ...providerForm,
+      experience: Number(providerForm.experience),
+    });
+
+    const temporaryPassword =
+      response.data.providerUser?.temporaryPassword;
+
+    setProviderForm({
+      name: "",
+      email: "",
+      phone: "",
+      serviceCategory: "",
+      experience: "",
+      description: "",
+      society: "",
+    });
+
+    fetchProviders();
+
+    if (temporaryPassword) {
+      alert(
+        `Service provider added successfully!\n\nEmail: ${providerForm.email}\nTemporary Password: ${temporaryPassword}\n\nPlease save these login credentials.`
+      );
+    } else {
+      alert("Provider added, but temporary password was not returned by the server.");
+    }
+  } catch (err) {
+    setProviderError(
+      err.response?.data?.message || "Failed to add service provider"
+    );
+  }
+};
+const handleDeleteProvider = async (id) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this service provider?"
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    await api.delete(`/admin/providers/${id}`);
+    fetchProviders();
+    alert("Service provider deleted successfully!");
+  } catch (err) {
+    setProviderError(
+      err.response?.data?.message || "Failed to delete service provider"
+    );
   }
 };
 const handleResidentSubmit = async (e) => {
@@ -105,9 +193,10 @@ const handleDeleteResident = async (residentId) => {
   }
 };
 
-  useEffect(() => {
+ useEffect(() => {
   fetchIssues();
   fetchResidents();
+  fetchProviders();
 }, []);
 
   // UPDATE ISSUE STATUS
@@ -534,6 +623,125 @@ const handleDeleteResident = async (residentId) => {
     </div>
   )}
 </section>
+{/* SERVICE PROVIDER MANAGEMENT */}
+<div className="admin-section">
+  <h2>Service Provider Management</h2>
+
+  {providerError && <p className="error-message">{providerError}</p>}
+
+  <form onSubmit={handleProviderSubmit}>
+    <input
+      type="text"
+      placeholder="Provider Name"
+      value={providerForm.name}
+      onChange={(e) =>
+        setProviderForm({ ...providerForm, name: e.target.value })
+      }
+      required
+    />
+
+    <input
+      type="email"
+      placeholder="Email"
+      value={providerForm.email}
+      onChange={(e) =>
+        setProviderForm({ ...providerForm, email: e.target.value })
+      }
+      required
+    />
+
+    <input
+      type="tel"
+      placeholder="Phone Number"
+      value={providerForm.phone}
+      onChange={(e) =>
+        setProviderForm({ ...providerForm, phone: e.target.value })
+      }
+      required
+    />
+
+    <select
+      value={providerForm.serviceCategory}
+      onChange={(e) =>
+        setProviderForm({
+          ...providerForm,
+          serviceCategory: e.target.value,
+        })
+      }
+      required
+    >
+      <option value="">Select Service Category</option>
+      <option value="Plumbing">Plumbing</option>
+      <option value="Electrical">Electrical</option>
+      <option value="Cleaning">Cleaning</option>
+      <option value="Carpentry">Carpentry</option>
+      <option value="Painting">Painting</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <input
+      type="number"
+      min="0"
+      placeholder="Years of Experience"
+      value={providerForm.experience}
+      onChange={(e) =>
+        setProviderForm({ ...providerForm, experience: e.target.value })
+      }
+      required
+    />
+
+    <textarea
+      placeholder="Provider Description"
+      value={providerForm.description}
+      onChange={(e) =>
+        setProviderForm({ ...providerForm, description: e.target.value })
+      }
+      required
+    />
+
+    <input
+      type="text"
+      placeholder="Society Name"
+      value={providerForm.society}
+      onChange={(e) =>
+        setProviderForm({ ...providerForm, society: e.target.value })
+      }
+      required
+    />
+
+    <button type="submit">Add Service Provider</button>
+  </form>
+
+  <h3>Service Provider List</h3>
+
+  {providerLoading ? (
+    <p>Loading service providers...</p>
+  ) : providers.length === 0 ? (
+    <p>No service providers added yet.</p>
+  ) : (
+    <div>
+      {providers.map((provider) => (
+        <div key={provider._id} className="provider-card">
+          <h3>{provider.name}</h3>
+          <p>Email: {provider.email}</p>
+          <p>Phone: {provider.phone}</p>
+          <p>Category: {provider.serviceCategory}</p>
+          <p>Experience: {provider.experience} years</p>
+          <p>Description: {provider.description}</p>
+          <p>Society: {provider.society}</p>
+          <p>Availability: {provider.availability}</p>
+
+          <button
+            type="button"
+            onClick={() => handleDeleteProvider(provider._id)}
+          >
+            Delete Provider
+          </button>
+        </div>
+      ))}
+    </div>
+  )}
+</div>
       {/* COMMUNITY ISSUES */}
       <section>
         <div
@@ -757,7 +965,38 @@ const handleDeleteResident = async (residentId) => {
                     Room / Flat: {issue.location?.roomNumber || "—"}
                   </p>
                 </div>
+                  {/* VERIFIED RESIDENT DETAILS */}
+<div
+  style={{
+    background: "#EEF7FF",
+    border: "1px solid #C9E1F7",
+    padding: "15px",
+    borderRadius: "10px",
+    marginTop: "15px",
+    color: "#385b7c",
+  }}
+>
+  <strong style={{ color: "#173858" }}>
+    👤 Reported By — Resident Details
+  </strong>
 
+  {issue.reportedBy && typeof issue.reportedBy === "object" ? (
+    <>
+      <p>Name: {issue.reportedBy.name || "—"}</p>
+      <p>Email: {issue.reportedBy.email || "—"}</p>
+      <p>Phone: {issue.reportedBy.phone || "—"}</p>
+      <p>
+        Society: {issue.reportedBy.residence?.apartment || "—"}
+      </p>
+      <p>Block: {issue.reportedBy.residence?.block || "—"}</p>
+      <p>
+        Flat: {issue.reportedBy.residence?.roomNumber || "—"}
+      </p>
+    </>
+  ) : (
+    <p>Resident details are unavailable.</p>
+  )}
+</div>
                 {/* FOOTER */}
                 <div
                   style={{

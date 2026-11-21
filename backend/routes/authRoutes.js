@@ -6,34 +6,36 @@ const Resident = require("../models/Resident");
 
 const router = express.Router();
 
-// REGISTER
+// ================= REGISTER =================
 router.post("/register", async (req, res) => {
   try {
     const {
-  name,
-  email,
-  password,
-  society,
-  block,
-  flatNumber
-} = req.body;
+      name,
+      email,
+      password,
+      society,
+      block,
+      flatNumber,
+    } = req.body;
 
+    // Check required fields
     if (
-  !name ||
-  !email ||
-  !password ||
-  !society ||
-  !block ||
-  !flatNumber
-) {
+      !name?.trim() ||
+      !email?.trim() ||
+      !password ||
+      !society?.trim() ||
+      !block?.trim() ||
+      !flatNumber?.trim()
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Name, email and password are required",
+        message: "All fields are required",
       });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
 
+    // Check password length
     if (password.length < 8) {
       return res.status(400).json({
         success: false,
@@ -41,6 +43,7 @@ router.post("/register", async (req, res) => {
       });
     }
 
+    // Check whether user already has an account
     const existingUser = await User.findOne({
       email: normalizedEmail,
     });
@@ -48,35 +51,48 @@ router.post("/register", async (req, res) => {
     if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: "User already exists",
+        message: "User already exists. Please login.",
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // Verify resident against official resident records
     const officialResident = await Resident.findOne({
-  email: normalizedEmail,
-  society: society.trim(),
-  block: block.trim(),
-  flatNumber: flatNumber.trim(),
-});
+      name: name.trim(),
+      email: normalizedEmail,
+      society: society.trim(),
+      block: block.trim(),
+      flatNumber: flatNumber.trim(),
+    });
 
-if (!officialResident) {
-  return res.status(403).json({
-    success: false,
-    message: "You are not listed as an official resident. Please contact your society admin.",
-  });
-}
+    if (!officialResident) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "You are not listed as an official resident. Please contact your society admin.",
+      });
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Create user account
     const user = await User.create({
-  name: name.trim(),
-  email: normalizedEmail,
-  password: hashedPassword,
-  role: "resident",
-  isVerifiedResident: true,
-});
+      name: officialResident.name,
+      email: normalizedEmail,
+      password: hashedPassword,
+      role: "resident",
+      isVerifiedResident: true,
+      phone: officialResident.phone,
+      residence: {
+        apartment: officialResident.society,
+        block: officialResident.block,
+        roomNumber: officialResident.flatNumber,
+      },
+    });
 
     return res.status(201).json({
       success: true,
-      message: "User registered successfully",
+      message: "Registration successful. You can now login.",
       user: {
         id: user._id,
         name: user.name,
@@ -94,20 +110,23 @@ if (!officialResident) {
   }
 });
 
-// LOGIN
+// ================= LOGIN =================
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (!email?.trim() || !password) {
       return res.status(400).json({
         success: false,
         message: "Email and password are required",
       });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Find registered user
     const user = await User.findOne({
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
     });
 
     if (!user) {
@@ -117,6 +136,7 @@ router.post("/login", async (req, res) => {
       });
     }
 
+    // Compare entered password with stored hashed password
     const passwordMatches = await bcrypt.compare(
       password,
       user.password
@@ -129,17 +149,21 @@ router.post("/login", async (req, res) => {
       });
     }
 
+    // Check JWT secret
     if (!process.env.JWT_SECRET) {
       throw new Error("JWT_SECRET is missing from .env");
     }
 
+    // Generate token
     const token = jwt.sign(
       {
         id: user._id.toString(),
         role: user.role,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" }
+      {
+        expiresIn: "1h",
+      }
     );
 
     return res.status(200).json({

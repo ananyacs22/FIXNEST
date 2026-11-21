@@ -1,0 +1,71 @@
+/* SERVICE PROVIDER MANAGEMENT */
+
+.admin-section {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.admin-section form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+  max-width: 900px;
+}
+
+.admin-section form input,
+.admin-section form select,
+.admin-section form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+.admin-section form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.admin-section form button {
+  grid-column: 1 / -1;
+  width: fit-content;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-section form button:hover {
+  background: #1d4ed8;
+}
+
+.provider-card {
+  padding: 18px;
+  margin: 15px 0;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  background: white;
+}
+
+.provider-card button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #dc2626;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .admin-section form {
+    grid-template-columns: 1fr;
+  }
+}

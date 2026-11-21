@@ -26,6 +26,11 @@ const userSchema = new mongoose.Schema(
       enum: ["resident", "provider", "admin"],
       default: "resident",
     },
+    providerProfile: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "ServiceProvider",
+  default: null,
+},
     isVerifiedResident: {
   type: Boolean,
   default: false,
@@ -34,6 +39,23 @@ const userSchema = new mongoose.Schema(
     phone: {
       type: String,
     },
+    residence: {
+  apartment: {
+    type: String,
+    trim: true,
+  },
+  block: {
+    type: String,
+    trim: true,
+  },
+  floor: {
+    type: Number,
+  },
+  roomNumber: {
+    type: String,
+    trim: true,
+  },
+},
 
     trustScore: {
       type: Number,

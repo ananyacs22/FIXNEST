@@ -4,9 +4,12 @@ import ReportIssue from "./ReportIssue";
 import AdminDashboard from "./components/AdminDashboard";
 import AdminLogin from "./AdminLogin";
 import Auth from "./Auth";
+import ServiceProviders from "./ServiceProviders";
+import ProviderDashboard from "./ProviderDashboard";
+import ProviderLogin from "./ProviderLogin";
 
 // HOME PAGE
-function HomePage({ onResidentLogin, onAdminLogin }) {
+function HomePage({ onResidentLogin, onAdminLogin, onProviderLogin }) {
   const features = [
     {
       icon: "📸",
@@ -41,19 +44,16 @@ function HomePage({ onResidentLogin, onAdminLogin }) {
           <a href="#about" style={styles.navLink}>About</a>
           <a href="#features" style={styles.navLink}>Features</a>
 
-          <button
-            style={styles.navButton}
-            onClick={onResidentLogin}
-          >
+          <button style={styles.navButton} onClick={onResidentLogin}>
             Resident Login
           </button>
 
-          <button
-            style={styles.adminButton}
-            onClick={onAdminLogin}
-          >
+          <button style={styles.adminButton} onClick={onAdminLogin}>
             Admin Login
           </button>
+          <button style={styles.navButton} onClick={onProviderLogin}>
+  Provider Login
+</button>
         </div>
       </nav>
 
@@ -78,10 +78,7 @@ function HomePage({ onResidentLogin, onAdminLogin }) {
           </p>
 
           <div style={styles.heroButtons}>
-            <button
-              style={styles.primaryButton}
-              onClick={onResidentLogin}
-            >
+            <button style={styles.primaryButton} onClick={onResidentLogin}>
               Get Started →
             </button>
 
@@ -121,9 +118,7 @@ function HomePage({ onResidentLogin, onAdminLogin }) {
           {features.map((feature, index) => (
             <div key={index} style={styles.featureCard}>
               <div style={styles.featureIcon}>{feature.icon}</div>
-
               <h3>{feature.title}</h3>
-
               <p>{feature.description}</p>
             </div>
           ))}
@@ -138,10 +133,7 @@ function HomePage({ onResidentLogin, onAdminLogin }) {
           Your community deserves better. Start making a difference today.
         </p>
 
-        <button
-          style={styles.primaryButton}
-          onClick={onResidentLogin}
-        >
+        <button style={styles.primaryButton} onClick={onResidentLogin}>
           Join FIXNEST →
         </button>
       </section>
@@ -153,13 +145,11 @@ function HomePage({ onResidentLogin, onAdminLogin }) {
         </h2>
 
         <p>Building better communities, one report at a time.</p>
-
         <p>© 2026 FIXNEST. All rights reserved.</p>
       </footer>
     </div>
   );
 }
-
 
 // MAIN APP
 function App() {
@@ -182,6 +172,14 @@ function App() {
       return null;
     }
   });
+  const [providerUser, setProviderUser] = useState(() => {
+  try {
+    const user = JSON.parse(localStorage.getItem("fixnestUser"));
+    return user?.role === "provider" ? user : null;
+  } catch {
+    return null;
+  }
+});
 
   // RESIDENT LOGIN
   const handleResidentLogin = (user) => {
@@ -196,28 +194,38 @@ function App() {
     setAdminUser(user);
     setPage("admin");
   };
+  const handleProviderLogin = (user) => {
+  if (user?.role !== "provider") return;
+  setProviderUser(user);
+  setPage("providerDashboard");
+};
 
   // LOGOUT AND RETURN HOME
   const handleGoHome = () => {
-    localStorage.removeItem("fixnestToken");
-    localStorage.removeItem("fixnestUser");
+  localStorage.removeItem("fixnestToken");
+  localStorage.removeItem("fixnestUser");
 
-    setResidentUser(null);
-    setAdminUser(null);
-    setPage("home");
-  };
+  setResidentUser(null);
+  setAdminUser(null);
+  setProviderUser(null);
+
+  setPage("home");
+};
 
   // LANDING PAGE
   if (page === "home") {
-    return (
-      <HomePage
-        onResidentLogin={() => setPage("resident")}
-        onAdminLogin={() =>
-          setPage(adminUser ? "admin" : "adminLogin")
-        }
-      />
-    );
-  }
+  return (
+    <HomePage
+      onResidentLogin={() => setPage("resident")}
+      onAdminLogin={() =>
+        setPage(adminUser ? "admin" : "adminLogin")
+      }
+      onProviderLogin={() =>
+        setPage(providerUser ? "providerDashboard" : "providerLogin")
+      }
+    />
+  );
+}
 
   return (
     <div className="app">
@@ -229,14 +237,18 @@ function App() {
         </h2>
 
         <div style={styles.portalButtons}>
-          {residentUser && (page === "reportIssue" || page === "communityIssues") && (
-  <button
-    style={styles.portalButton}
-    onClick={() => setPage("residentDashboard")}
-  >
-    📊 Dashboard
-  </button>
-)}
+          {residentUser &&
+            (page === "reportIssue" ||
+              page === "communityIssues" ||
+              page === "serviceProviders") && (
+              <button
+                style={styles.portalButton}
+                onClick={() => setPage("residentDashboard")}
+              >
+                📊 Dashboard
+              </button>
+            )}
+
           <button
             style={styles.portalButton}
             onClick={handleGoHome}
@@ -246,95 +258,111 @@ function App() {
         </div>
       </div>
 
-      {/* RESIDENT LOGIN / DASHBOARD */}
+      {/* RESIDENT LOGIN */}
       {page === "resident" && !residentUser && (
-  <Auth onAuthSuccess={handleResidentLogin} />
-)}
-{page === "residentDashboard" && residentUser && (
-  <div style={{
-    minHeight: "85vh",
-    background: "linear-gradient(135deg, #eef6ff, #ffffff)",
-    padding: "70px 8%",
-    fontFamily: "Arial, sans-serif"
-  }}>
-    <div style={{ textAlign: "center", marginBottom: "55px" }}>
-      <h1 style={{
-        fontSize: "38px",
-        color: "#173b68",
-        marginBottom: "12px"
-      }}>
-        Welcome to FIXNEST
-      </h1>
+        <Auth onAuthSuccess={handleResidentLogin} />
+      )}
 
-      <p style={{
-        fontSize: "17px",
-        color: "#64748b"
-      }}>
-        Your community, your voice. What would you like to do today?
-      </p>
-    </div>
+      {/* RESIDENT DASHBOARD */}
+      {page === "residentDashboard" && residentUser && (
+        <div
+          style={{
+            minHeight: "85vh",
+            background: "linear-gradient(135deg, #eef6ff, #ffffff)",
+            padding: "70px 8%",
+            fontFamily: "Arial, sans-serif",
+          }}
+        >
+          <div style={{ textAlign: "center", marginBottom: "55px" }}>
+            <h1
+              style={{
+                fontSize: "38px",
+                color: "#173b68",
+                marginBottom: "12px",
+              }}
+            >
+              Welcome to FIXNEST
+            </h1>
 
-    <div style={{
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-      gap: "30px",
-      maxWidth: "850px",
-      margin: "auto"
-    }}>
-      <div
-        onClick={() => setPage("reportIssue")}
-        style={{
-          background: "#ffffff",
-          padding: "40px 30px",
-          borderRadius: "20px",
-          textAlign: "center",
-          cursor: "pointer",
-          boxShadow: "0 10px 30px rgba(30, 64, 120, 0.10)",
-          border: "1px solid #dbeafe"
-        }}
-      >
-        <div style={{ fontSize: "48px" }}>📝</div>
-        <h2 style={{ color: "#1d4ed8" }}>Report an Issue</h2>
-        <p style={{ color: "#64748b", lineHeight: "1.6" }}>
-          Report problems in your community and get them resolved.
-        </p>
-        <span style={{ color: "#2563eb", fontWeight: "bold" }}>
-          Get Started →
-        </span>
-      </div>
+            <p style={{ fontSize: "17px", color: "#64748b" }}>
+              Your community, your voice. What would you like to do today?
+            </p>
+          </div>
 
-      <div
-        onClick={() => setPage("communityIssues")}
-        style={{
-          background: "#ffffff",
-          padding: "40px 30px",
-          borderRadius: "20px",
-          textAlign: "center",
-          cursor: "pointer",
-          boxShadow: "0 10px 30px rgba(30, 64, 120, 0.10)",
-          border: "1px solid #dbeafe"
-        }}
-      >
-        <div style={{ fontSize: "48px" }}>🏘️</div>
-        <h2 style={{ color: "#1d4ed8" }}>Community Issues</h2>
-        <p style={{ color: "#64748b", lineHeight: "1.6" }}>
-          Explore reported problems and see what's happening around you.
-        </p>
-        <span style={{ color: "#2563eb", fontWeight: "bold" }}>
-          Explore Issues →
-        </span>
-      </div>
-    </div>
-  </div>
-)}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+              gap: "30px",
+              maxWidth: "1150px",
+              margin: "auto",
+            }}
+          >
+            {/* REPORT AN ISSUE */}
+            <div
+              onClick={() => setPage("reportIssue")}
+              style={styles.dashboardCard}
+            >
+              <div style={{ fontSize: "48px" }}>📝</div>
+              <h2 style={{ color: "#1d4ed8" }}>Report an Issue</h2>
+              <p style={styles.cardDescription}>
+                Report problems in your community and get them resolved.
+              </p>
+              <span style={styles.cardLink}>Get Started →</span>
+            </div>
 
-{page === "reportIssue" && residentUser && (
-  <ReportIssue view="report" />
-)}
+            {/* COMMUNITY ISSUES */}
+            <div
+              onClick={() => setPage("communityIssues")}
+              style={styles.dashboardCard}
+            >
+              <div style={{ fontSize: "48px" }}>🏘️</div>
+              <h2 style={{ color: "#1d4ed8" }}>Community Issues</h2>
+              <p style={styles.cardDescription}>
+                Explore reported problems and see what's happening around you.
+              </p>
+              <span style={styles.cardLink}>Explore Issues →</span>
+            </div>
 
-{page === "communityIssues" && residentUser && (
-  <ReportIssue view="community" />
-)}
+            {/* SERVICE PROVIDERS */}
+            <div
+              onClick={() => setPage("serviceProviders")}
+              style={styles.dashboardCard}
+            >
+              <div style={{ fontSize: "48px" }}>🛠️</div>
+              <h2 style={{ color: "#1d4ed8" }}>Service Providers</h2>
+              <p style={styles.cardDescription}>
+                Explore available service providers in your society.
+              </p>
+              <span style={styles.cardLink}>View Providers →</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* REPORT ISSUE PAGE */}
+      {page === "reportIssue" && residentUser && (
+        <ReportIssue view="report" />
+      )}
+
+      {/* COMMUNITY ISSUES PAGE */}
+      {page === "communityIssues" && residentUser && (
+        <ReportIssue view="community" />
+      )}
+
+      {/* SERVICE PROVIDERS PAGE */}
+      {page === "serviceProviders" && residentUser && (
+        <div style={{ padding: "30px 6%", background: "#f8fbff", minHeight: "85vh" }}>
+          <button
+            style={styles.portalButton}
+            onClick={() => setPage("residentDashboard")}
+          >
+            ← Back to Dashboard
+          </button>
+
+          <ServiceProviders />
+        </div>
+      )}
 
       {/* ADMIN LOGIN */}
       {page === "adminLogin" && (
@@ -349,23 +377,30 @@ function App() {
           <AdminLogin onLogin={handleAdminLogin} />
         )
       )}
+      {/* PROVIDER LOGIN */}
+{page === "providerLogin" && (
+  <ProviderLogin onLogin={handleProviderLogin} />
+)}
+      {/* PROVIDER DASHBOARD */}
+{page === "providerDashboard" && (
+  <ProviderDashboard providerUser={providerUser} />
+)}
     </div>
   );
 }
 
-
 // STYLES
 const styles = {
   navbar: {
-  padding: "15px 5%",
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  background: "#ffffff",
-  boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
-  flexWrap: "wrap",
-  gap: "15px",
-},
+    padding: "15px 5%",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    background: "#ffffff",
+    boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+    flexWrap: "wrap",
+    gap: "15px",
+  },
 
   logo: {
     fontSize: "27px",
@@ -376,13 +411,14 @@ const styles = {
   },
 
   navLinks: {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: "15px",
-  flexWrap: "wrap",
-  width: "100%",
-},
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "15px",
+    flexWrap: "wrap",
+    width: "100%",
+  },
+
   navLink: {
     textDecoration: "none",
     color: "#294968",
@@ -410,26 +446,33 @@ const styles = {
   },
 
   hero: {
-    minHeight: "650px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-    overflow: "hidden",
-    backgroundImage:
-      "url('https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&w=2000&q=85')",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    padding: "70px 20px",
-    boxSizing: "border-box",
-  },
+  minHeight: "650px",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  position: "relative",
+  overflow: "hidden",
 
-  heroOverlay: {
-    position: "absolute",
-    inset: 0,
-    background: "rgba(239,247,255,0.78)",
-    backdropFilter: "blur(7px)",
-  },
+  backgroundImage: `
+    linear-gradient(
+      rgba(255, 255, 255, 0.20),
+      rgba(235, 245, 255, 0.30)
+    ),
+    url('/apartment-bg.jpeg')
+  `,
+  backgroundSize: "cover",
+  backgroundPosition: "center",
+  backgroundRepeat: "no-repeat",
+
+  padding: "70px 20px",
+  boxSizing: "border-box",
+},
+heroOverlay: {
+  position: "absolute",
+  inset: 0,
+  background: "rgba(239, 247, 255, 0.15)",
+  backdropFilter: "none",
+},
 
   heroContent: {
     position: "relative",
@@ -451,47 +494,47 @@ const styles = {
   },
 
   heroTitle: {
-  fontSize: "clamp(34px, 7vw, 78px)",
-  lineHeight: 1.2,
-  fontWeight: "900",
-  color: "#173858",
-  margin: "15px 0 25px",
-  overflowWrap: "break-word",
-},
+    fontSize: "clamp(34px, 7vw, 78px)",
+    lineHeight: 1.2,
+    fontWeight: "900",
+    color: "#173858",
+    margin: "15px 0 25px",
+    overflowWrap: "break-word",
+  },
 
   heroDescription: {
-  fontSize: "clamp(16px, 2.5vw, 21px)",
-  lineHeight: 1.7,
-  color: "#385b7c",
-  maxWidth: "850px",
-  margin: "0 auto 35px",
-  padding: "0 10px",
-  boxSizing: "border-box",
-},
+    fontSize: "clamp(16px, 2.5vw, 21px)",
+    lineHeight: 1.7,
+    color: "#385b7c",
+    maxWidth: "850px",
+    margin: "0 auto 35px",
+    padding: "0 10px",
+    boxSizing: "border-box",
+  },
 
   heroButtons: {
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  gap: "15px",
-  flexWrap: "wrap",
-  width: "100%",
-  padding: "0 10px",
-  boxSizing: "border-box",
-},
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: "15px",
+    flexWrap: "wrap",
+    width: "100%",
+    padding: "0 10px",
+    boxSizing: "border-box",
+  },
 
   primaryButton: {
-  background: "#287bd1",
-  color: "#ffffff",
-  border: "none",
-  padding: "16px 28px",
-  borderRadius: "11px",
-  fontSize: "16px",
-  fontWeight: "bold",
-  cursor: "pointer",
-  boxShadow: "0 8px 20px rgba(40,123,209,0.2)",
-  maxWidth: "100%",
-},
+    background: "#287bd1",
+    color: "#ffffff",
+    border: "none",
+    padding: "16px 28px",
+    borderRadius: "11px",
+    fontSize: "16px",
+    fontWeight: "bold",
+    cursor: "pointer",
+    boxShadow: "0 8px 20px rgba(40,123,209,0.2)",
+    maxWidth: "100%",
+  },
 
   secondaryButton: {
     background: "#ffffff",
@@ -505,12 +548,13 @@ const styles = {
     display: "inline-block",
   },
 
-about: {
-  padding: "65px 5%",
-  textAlign: "center",
-  background: "#ffffff",
-  boxSizing: "border-box",
-},
+  about: {
+    padding: "65px 5%",
+    textAlign: "center",
+    background: "#ffffff",
+    boxSizing: "border-box",
+  },
+
   sectionTag: {
     color: "#287bd1",
     fontWeight: "bold",
@@ -519,28 +563,28 @@ about: {
   },
 
   sectionTitle: {
-  fontSize: "clamp(25px, 5vw, 36px)",
-  color: "#173858",
-  margin: "15px 0 25px",
-  lineHeight: 1.3,
-},
+    fontSize: "clamp(25px, 5vw, 36px)",
+    color: "#173858",
+    margin: "15px 0 25px",
+    lineHeight: 1.3,
+  },
 
   sectionDescription: {
-  maxWidth: "850px",
-  margin: "auto",
-  color: "#587087",
-  fontSize: "clamp(15px, 2.5vw, 18px)",
-  lineHeight: 1.8,
-  padding: "0 10px",
-  boxSizing: "border-box",
-},
+    maxWidth: "850px",
+    margin: "auto",
+    color: "#587087",
+    fontSize: "clamp(15px, 2.5vw, 18px)",
+    lineHeight: 1.8,
+    padding: "0 10px",
+    boxSizing: "border-box",
+  },
 
   features: {
-  padding: "65px 5%",
-  background: "#f3f8fd",
-  textAlign: "center",
-  boxSizing: "border-box",
-},
+    padding: "65px 5%",
+    background: "#f3f8fd",
+    textAlign: "center",
+    boxSizing: "border-box",
+  },
 
   featureGrid: {
     display: "grid",
@@ -550,14 +594,14 @@ about: {
   },
 
   featureCard: {
-  background: "#ffffff",
-  padding: "30px 20px",
-  borderRadius: "15px",
-  boxShadow: "0 5px 20px rgba(23,56,88,0.07)",
-  textAlign: "center",
-  width: "100%",
-  boxSizing: "border-box",
-},
+    background: "#ffffff",
+    padding: "30px 20px",
+    borderRadius: "15px",
+    boxShadow: "0 5px 20px rgba(23,56,88,0.07)",
+    textAlign: "center",
+    width: "100%",
+    boxSizing: "border-box",
+  },
 
   featureIcon: {
     fontSize: "42px",
@@ -565,11 +609,12 @@ about: {
   },
 
   cta: {
-  padding: "60px 5%",
-  textAlign: "center",
-  background: "#e5f1fc",
-  boxSizing: "border-box",
-},
+    padding: "60px 5%",
+    textAlign: "center",
+    background: "#e5f1fc",
+    boxSizing: "border-box",
+  },
+
   footer: {
     padding: "35px 20px",
     textAlign: "center",
@@ -606,6 +651,26 @@ about: {
     padding: "11px 20px",
     fontWeight: "bold",
     cursor: "pointer",
+  },
+
+  dashboardCard: {
+    background: "#ffffff",
+    padding: "40px 30px",
+    borderRadius: "20px",
+    textAlign: "center",
+    cursor: "pointer",
+    boxShadow: "0 10px 30px rgba(30, 64, 120, 0.10)",
+    border: "1px solid #dbeafe",
+  },
+
+  cardDescription: {
+    color: "#64748b",
+    lineHeight: "1.6",
+  },
+
+  cardLink: {
+    color: "#2563eb",
+    fontWeight: "bold",
   },
 };
 
