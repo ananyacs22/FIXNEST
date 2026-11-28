@@ -13,6 +13,7 @@ function AdminDashboard() {
 const [residents, setResidents] = useState([]);
 const [residentLoading, setResidentLoading] = useState(false);
 const [residentError, setResidentError] = useState("");
+const [activePage, setActivePage] = useState("residents");
 
 const [residentForm, setResidentForm] = useState({
   name: "",
@@ -20,6 +21,7 @@ const [residentForm, setResidentForm] = useState({
   phone: "",
   society: "",
   block: "",
+  floor: "",
   flatNumber: "",
 });
 // SERVICE PROVIDER MANAGEMENT
@@ -154,15 +156,15 @@ const handleResidentSubmit = async (e) => {
     setResidentError("");
 
     await api.post("/admin/residents", residentForm);
-
-    setResidentForm({
-      name: "",
-      email: "",
-      phone: "",
-      society: "",
-      block: "",
-      flatNumber: "",
-    });
+setResidentForm({
+  name: "",
+  email: "",
+  phone: "",
+  society: "",
+  block: "",
+  floor: "",
+  flatNumber: "",
+});
 
     await fetchResidents();
     alert("Resident added successfully!");
@@ -200,31 +202,42 @@ const handleDeleteResident = async (residentId) => {
 }, []);
 
   // UPDATE ISSUE STATUS
-  const handleStatusChange = async (issueId, newStatus) => {
-    try {
-      const response = await api.patch(
-        `/issues/${issueId}/status`,
-        { status: newStatus }
-      );
+  
+// ISSUE STATUS
+const handleStatusChange = async (issueId, newStatus) => {
+  try {
+    const response = await api.patch(
+      `/issues/${issueId}/status`,
+      { status: newStatus }
+    );
 
-      if (response.data.success) {
-        setIssues((previousIssues) =>
-          previousIssues.map((issue) =>
-            issue._id === issueId
-              ? response.data.issue
-              : issue
-          )
-        );
-      }
-    } catch (err) {
-      console.error("Status update error:", err);
-
-      alert(
-        err.response?.data?.message ||
-          "Unable to update status."
+    if (response.data.success) {
+      setIssues((previousIssues) =>
+        previousIssues.map((issue) =>
+          issue._id === issueId
+            ? {
+                ...issue,
+                ...response.data.issue,
+                reportedBy:
+                  response.data.issue.reportedBy &&
+                  typeof response.data.issue.reportedBy === "object"
+                    ? response.data.issue.reportedBy
+                    : issue.reportedBy,
+              }
+            : issue
+        )
       );
     }
-  };
+  } catch (err) {
+    console.error("Status update error:", err);
+
+    alert(
+      err.response?.data?.message ||
+        "Unable to update status."
+    );
+  }
+};
+
 
   // DASHBOARD COUNTS
   const totalIssues = issues.length;
@@ -436,6 +449,29 @@ const handleDeleteResident = async (residentId) => {
           icon="🟢"
         />
       </div>
+      {/* ADMIN PAGE NAVIGATION */}
+<div className="admin-navigation">
+  <button
+    className={activePage === "residents" ? "active" : ""}
+    onClick={() => setActivePage("residents")}
+  >
+    Resident Management
+  </button>
+  <button
+    className={activePage === "providers" ? "active" : ""}
+    onClick={() => setActivePage("providers")}
+  >
+    Service Provider Management
+  </button>
+  <button
+    className={activePage === "issues" ? "active" : ""}
+    onClick={() => setActivePage("issues")}
+  >
+    Issue Management
+  </button>
+</div>
+        {activePage === "residents" && (
+  <>
       {/* RESIDENT MANAGEMENT */}
 <section
   style={{
@@ -480,13 +516,14 @@ const handleDeleteResident = async (residentId) => {
     }}
   >
     {[
-      ["name", "Resident Name"],
-      ["email", "Email Address"],
-      ["phone", "Phone Number"],
-      ["society", "Society Name"],
-      ["block", "Block"],
-      ["flatNumber", "Flat Number"],
-    ].map(([field, placeholder]) => (
+  ["name", "Resident Name"],
+  ["email", "Email Address"],
+  ["phone", "Phone Number"],
+  ["society", "Society Name"],
+  ["block", "Block"],
+  ["floor", "Floor Number"],
+  ["flatNumber", "Flat Number"],
+].map(([field, placeholder]) => (
       <input
         key={field}
         type={field === "email" ? "email" : "text"}
@@ -526,6 +563,7 @@ const handleDeleteResident = async (residentId) => {
     </button>
   </form>
 </section>
+
       {/* OFFICIAL RESIDENT LIST */}
 <section
   style={{
@@ -599,7 +637,7 @@ const handleDeleteResident = async (residentId) => {
             </p>
 
             <p style={{ margin: 0, color: "#587087", fontSize: "13px" }}>
-              {resident.society} · Block {resident.block} · Flat {resident.flatNumber}
+              {resident.society} · Block {resident.block} · Floor {resident.floor} · Flat {resident.flatNumber}
             </p>
           </div>
 
@@ -623,127 +661,146 @@ const handleDeleteResident = async (residentId) => {
     </div>
   )}
 </section>
-{/* SERVICE PROVIDER MANAGEMENT */}
-<div className="admin-section">
-  <h2>Service Provider Management</h2>
+  </>
+)}
+{activePage === "providers" && (
+  <>
+    {/* SERVICE PROVIDER MANAGEMENT */}
+    <div className="admin-section">
+      <h2>Service Provider Management</h2>
 
-  {providerError && <p className="error-message">{providerError}</p>}
+      {providerError && (
+        <p className="error-message">{providerError}</p>
+      )}
 
-  <form onSubmit={handleProviderSubmit}>
-    <input
-      type="text"
-      placeholder="Provider Name"
-      value={providerForm.name}
-      onChange={(e) =>
-        setProviderForm({ ...providerForm, name: e.target.value })
-      }
-      required
-    />
+      <form onSubmit={handleProviderSubmit}>
+        <input
+          type="text"
+          placeholder="Provider Name"
+          value={providerForm.name}
+          onChange={(e) =>
+            setProviderForm({ ...providerForm, name: e.target.value })
+          }
+          required
+        />
 
-    <input
-      type="email"
-      placeholder="Email"
-      value={providerForm.email}
-      onChange={(e) =>
-        setProviderForm({ ...providerForm, email: e.target.value })
-      }
-      required
-    />
+        <input
+          type="email"
+          placeholder="Email"
+          value={providerForm.email}
+          onChange={(e) =>
+            setProviderForm({ ...providerForm, email: e.target.value })
+          }
+          required
+        />
 
-    <input
-      type="tel"
-      placeholder="Phone Number"
-      value={providerForm.phone}
-      onChange={(e) =>
-        setProviderForm({ ...providerForm, phone: e.target.value })
-      }
-      required
-    />
+        <input
+          type="tel"
+          placeholder="Phone Number"
+          value={providerForm.phone}
+          onChange={(e) =>
+            setProviderForm({ ...providerForm, phone: e.target.value })
+          }
+          required
+        />
 
-    <select
-      value={providerForm.serviceCategory}
-      onChange={(e) =>
-        setProviderForm({
-          ...providerForm,
-          serviceCategory: e.target.value,
-        })
-      }
-      required
-    >
-      <option value="">Select Service Category</option>
-      <option value="Plumbing">Plumbing</option>
-      <option value="Electrical">Electrical</option>
-      <option value="Cleaning">Cleaning</option>
-      <option value="Carpentry">Carpentry</option>
-      <option value="Painting">Painting</option>
-      <option value="Other">Other</option>
-    </select>
+        <select
+          value={providerForm.serviceCategory}
+          onChange={(e) =>
+            setProviderForm({
+              ...providerForm,
+              serviceCategory: e.target.value,
+            })
+          }
+          required
+        >
+          <option value="">Select Service Category</option>
+          <option value="Plumbing">Plumbing</option>
+          <option value="Electrical">Electrical</option>
+          <option value="Cleaning">Cleaning</option>
+          <option value="Carpentry">Carpentry</option>
+          <option value="Painting">Painting</option>
+          <option value="Other">Other</option>
+        </select>
 
-    <input
-      type="number"
-      min="0"
-      placeholder="Years of Experience"
-      value={providerForm.experience}
-      onChange={(e) =>
-        setProviderForm({ ...providerForm, experience: e.target.value })
-      }
-      required
-    />
+        <input
+          type="number"
+          min="0"
+          placeholder="Years of Experience"
+          value={providerForm.experience}
+          onChange={(e) =>
+            setProviderForm({
+              ...providerForm,
+              experience: e.target.value,
+            })
+          }
+          required
+        />
 
-    <textarea
-      placeholder="Provider Description"
-      value={providerForm.description}
-      onChange={(e) =>
-        setProviderForm({ ...providerForm, description: e.target.value })
-      }
-      required
-    />
+        <textarea
+          placeholder="Provider Description"
+          value={providerForm.description}
+          onChange={(e) =>
+            setProviderForm({
+              ...providerForm,
+              description: e.target.value,
+            })
+          }
+          required
+        />
 
-    <input
-      type="text"
-      placeholder="Society Name"
-      value={providerForm.society}
-      onChange={(e) =>
-        setProviderForm({ ...providerForm, society: e.target.value })
-      }
-      required
-    />
+        <input
+          type="text"
+          placeholder="Society Name"
+          value={providerForm.society}
+          onChange={(e) =>
+            setProviderForm({
+              ...providerForm,
+              society: e.target.value,
+            })
+          }
+          required
+        />
 
-    <button type="submit">Add Service Provider</button>
-  </form>
+        <button type="submit">Add Service Provider</button>
+      </form>
 
-  <h3>Service Provider List</h3>
+      <h3>Service Provider List</h3>
 
-  {providerLoading ? (
-    <p>Loading service providers...</p>
-  ) : providers.length === 0 ? (
-    <p>No service providers added yet.</p>
-  ) : (
-    <div>
-      {providers.map((provider) => (
-        <div key={provider._id} className="provider-card">
-          <h3>{provider.name}</h3>
-          <p>Email: {provider.email}</p>
-          <p>Phone: {provider.phone}</p>
-          <p>Category: {provider.serviceCategory}</p>
-          <p>Experience: {provider.experience} years</p>
-          <p>Description: {provider.description}</p>
-          <p>Society: {provider.society}</p>
-          <p>Availability: {provider.availability}</p>
+      {providerLoading ? (
+        <p>Loading service providers...</p>
+      ) : providers.length === 0 ? (
+        <p>No service providers added yet.</p>
+      ) : (
+        <div>
+          {providers.map((provider) => (
+            <div key={provider._id} className="provider-card">
+              <h3>{provider.name}</h3>
+              <p>Email: {provider.email}</p>
+              <p>Phone: {provider.phone}</p>
+              <p>Category: {provider.serviceCategory}</p>
+              <p>Experience: {provider.experience} years</p>
+              <p>Description: {provider.description}</p>
+              <p>Society: {provider.society}</p>
+              <p>Availability: {provider.availability}</p>
 
-          <button
-            type="button"
-            onClick={() => handleDeleteProvider(provider._id)}
-          >
-            Delete Provider
-          </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteProvider(provider._id)}
+              >
+                Delete Provider
+              </button>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
     </div>
-  )}
-</div>
-      {/* COMMUNITY ISSUES */}
-      <section>
+  </>
+)}
+{activePage === "issues" && (
+  <>
+    {/* COMMUNITY ISSUES */}
+    <section>
         <div
           style={{
             background: "#FFFFFF",
@@ -1025,6 +1082,8 @@ const handleDeleteResident = async (residentId) => {
           </div>
         )}
       </section>
+        </>
+)}
     </div>
   );
 }

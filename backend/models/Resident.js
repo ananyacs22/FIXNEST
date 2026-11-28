@@ -31,6 +31,11 @@ const residentSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    floor: {
+  type: Number,
+  required: true,
+  min: 0,
+},
 
     flatNumber: {
       type: String,

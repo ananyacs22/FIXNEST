@@ -18,15 +18,26 @@ router.post(
   async (req, res) => {
   try {
     const {
-      name,
-      email,
-      phone,
-      society,
-      block,
-      flatNumber,
-    } = req.body;
+  name,
+  email,
+  phone,
+  society,
+  block,
+  floor,
+  flatNumber,
+} = req.body;
 
-    if (!name || !email || !society || !block || !flatNumber) {
+    if (
+  !name ||
+  !email ||
+  !society ||
+  !block ||
+  floor === "" ||
+  floor === undefined ||
+  !Number.isInteger(Number(floor)) ||
+  Number(floor) < 0 ||
+  !flatNumber
+) {
       return res.status(400).json({
         success: false,
         message: "Please provide all required resident details",
@@ -48,13 +59,14 @@ router.post(
     }
 
     const resident = await Resident.create({
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      phone,
-      society: society.trim(),
-      block: block.trim(),
-      flatNumber: flatNumber.trim(),
-    });
+  name: name.trim(),
+  email: email.trim().toLowerCase(),
+  phone,
+  society: society.trim(),
+  block: block.trim(),
+  floor: Number(floor),
+  flatNumber: flatNumber.trim(),
+});
 
     return res.status(201).json({
       success: true,

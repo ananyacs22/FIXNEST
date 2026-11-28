@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import api from "./api/axios";
 
@@ -15,34 +16,74 @@ function ServiceProviders() {
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
 
+  // FETCH RESIDENT'S UNRESOLVED ISSUES
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchIssues = async () => {
       try {
-        const [providerResponse, issueResponse] = await Promise.all([
-          api.get("/providers"),
-          api.get("/issues/my/unresolved"),
-        ]);
+        const response = await api.get("/issues/my/unresolved");
 
-        if (providerResponse.data.success) {
-          setProviders(providerResponse.data.providers);
-        }
-
-        if (issueResponse.data.success) {
-          setIssues(issueResponse.data.issues);
+        if (response.data.success) {
+          setIssues(response.data.issues);
         }
       } catch (err) {
         setError(
           err.response?.data?.message ||
-            "Unable to load service providers or your issues."
+            "Unable to load your issues."
         );
       } finally {
         setLoading(false);
       }
     };
 
-    fetchData();
+    fetchIssues();
   }, []);
 
+  // FETCH PROVIDERS BASED ON SELECTED ISSUE
+  useEffect(() => {
+    const fetchProviders = async () => {
+      if (!selectedIssue) {
+        setProviders([]);
+        setSelectedProviders([]);
+        return;
+      }
+
+      const issue = issues.find(
+        (item) => item._id === selectedIssue
+      );
+
+      if (!issue) {
+        setProviders([]);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get(
+          `/providers?issueCategory=${encodeURIComponent(issue.category)}`
+        );
+
+        if (response.data.success) {
+          setProviders(response.data.providers);
+        }
+
+        setSelectedProviders([]);
+      } catch (err) {
+        setProviders([]);
+        setError(
+          err.response?.data?.message ||
+            "Unable to load matching providers."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProviders();
+  }, [selectedIssue, issues]);
+
+  // FILTER PROVIDERS
   const filteredProviders = providers.filter((provider) => {
     const matchesCategory =
       selectedCategory === "All Services" ||
@@ -55,6 +96,7 @@ function ServiceProviders() {
     return matchesCategory && matchesSearch;
   });
 
+  // SELECT OR REMOVE PROVIDER
   const toggleProvider = (providerId) => {
     setMessage("");
 
@@ -73,6 +115,7 @@ function ServiceProviders() {
     setSelectedProviders([...selectedProviders, providerId]);
   };
 
+  // SEND SERVICE REQUEST
   const sendRequest = async () => {
     if (!selectedIssue) {
       setMessage("Please select an issue first.");
@@ -93,12 +136,16 @@ function ServiceProviders() {
         providerIds: selectedProviders,
       });
 
-      setMessage(response.data.message || "Request sent successfully!");
+      setMessage(
+        response.data.message || "Request sent successfully!"
+      );
+
       setSelectedProviders([]);
       setSelectedIssue("");
     } catch (err) {
       setMessage(
-        err.response?.data?.message || "Failed to send service request."
+        err.response?.data?.message ||
+          "Failed to send service request."
       );
     } finally {
       setSending(false);
@@ -106,7 +153,7 @@ function ServiceProviders() {
   };
 
   if (loading) {
-    return <p>Loading service providers...</p>;
+    return <p>Loading service providers and issues...</p>;
   }
 
   if (error) {
@@ -123,50 +170,6 @@ function ServiceProviders() {
         Explore service providers available in your society.
       </p>
 
-      <div
-        style={{
-          display: "flex",
-          gap: "12px",
-          marginBottom: "25px",
-          flexWrap: "wrap",
-        }}
-      >
-        <select
-          value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-          style={{
-            padding: "10px",
-            borderRadius: "8px",
-            border: "1px solid #cbd5e1",
-            color: "#1e293b",
-            background: "white",
-          }}
-        >
-          <option value="All Services">All Services</option>
-          <option value="Plumbing">Plumbing</option>
-          <option value="Electrical">Electrical</option>
-          <option value="Cleaning">Cleaning</option>
-          <option value="Carpentry">Carpentry</option>
-          <option value="Painting">Painting</option>
-          <option value="Other">Other</option>
-        </select>
-
-        <input
-          type="text"
-          placeholder="Search provider by name..."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          style={{
-            padding: "10px",
-            borderRadius: "8px",
-            border: "1px solid #cbd5e1",
-            color: "#1e293b",
-            background: "white",
-            minWidth: "220px",
-          }}
-        />
-      </div>
-
       <h3 style={{ color: "#1e3a8a" }}>Choose Your Issue</h3>
 
       {issues.length === 0 ? (
@@ -179,6 +182,7 @@ function ServiceProviders() {
           value={selectedIssue}
           onChange={(e) => {
             setSelectedIssue(e.target.value);
+            setSelectedProviders([]);
             setMessage("");
           }}
           style={{
@@ -204,126 +208,172 @@ function ServiceProviders() {
 
       <h3 style={{ color: "#1e3a8a" }}>Select Service Providers</h3>
 
-      <p style={{ color: "#475569" }}>
-        Select up to 3 providers. The order of selection determines priority.
-      </p>
-
-      <p style={{ color: "#1e3a8a", fontWeight: "600" }}>
-        Selected: {selectedProviders.length}/3
-      </p>
-
-      {filteredProviders.length === 0 ? (
-        <p style={{ color: "#334155", fontWeight: "500" }}>
-          No service providers found for your search or selected category.
+      {!selectedIssue ? (
+        <p style={{ color: "#475569" }}>
+          Please select an issue to view its related service providers.
         </p>
       ) : (
-        <div className="provider-grid">
-          {filteredProviders.map((provider) => {
-            const isSelected = selectedProviders.includes(provider._id);
-            const priority = selectedProviders.indexOf(provider._id) + 1;
+        <>
+          <p style={{ color: "#475569" }}>
+            Select up to 3 providers. The order of selection determines priority.
+          </p>
 
-            return (
-              <div
-                className="provider-card"
-                key={provider._id}
-                style={{
-                  border: isSelected
-                    ? "2px solid #287bd1"
-                    : "1px solid #DCE8F5",
-                }}
-              >
-                <h3>{provider.name}</h3>
+          <div
+            style={{
+              display: "flex",
+              gap: "12px",
+              marginBottom: "25px",
+              flexWrap: "wrap",
+            }}
+          >
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              style={{
+                padding: "10px",
+                borderRadius: "8px",
+                border: "1px solid #cbd5e1",
+                color: "#1e293b",
+                background: "white",
+              }}
+            >
+              <option value="All Services">All Services</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Cleaning">Cleaning</option>
+              <option value="Carpentry">Carpentry</option>
+              <option value="Painting">Painting</option>
+              <option value="Other">Other</option>
+            </select>
 
-                <p>
-                  <strong>Service:</strong> {provider.serviceCategory}
-                </p>
+            <input
+              type="text"
+              placeholder="Search provider by name..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              style={{
+                padding: "10px",
+                borderRadius: "8px",
+                border: "1px solid #cbd5e1",
+                color: "#1e293b",
+                background: "white",
+                minWidth: "220px",
+              }}
+            />
+          </div>
 
-                <p>
-                  <strong>Experience:</strong> {provider.experience} years
-                </p>
+          <p style={{ color: "#1e3a8a", fontWeight: "600" }}>
+            Selected: {selectedProviders.length}/3
+          </p>
 
-                <p>
-                  <strong>Society:</strong> {provider.society}
-                </p>
+          {filteredProviders.length === 0 ? (
+            <p style={{ color: "#334155", fontWeight: "500" }}>
+              No matching service providers are currently available.
+            </p>
+          ) : (
+            <div className="provider-grid">
+              {filteredProviders.map((provider) => {
+                const isSelected = selectedProviders.includes(provider._id);
+                const priority = selectedProviders.indexOf(provider._id) + 1;
 
-                <p>{provider.description}</p>
-
-                <p>
-                  <strong>Availability:</strong> {provider.availability}
-                </p>
-
-                <p>
-                  <strong>Rating:</strong> {provider.rating}/5
-                </p>
-
-                {provider.availability === "Available" ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleProvider(provider._id)}
+                return (
+                  <div
+                    className="provider-card"
+                    key={provider._id}
                     style={{
-                      padding: "10px 16px",
-                      border: "none",
-                      borderRadius: "8px",
-                      background: isSelected ? "#64748b" : "#287bd1",
-                      color: "white",
-                      cursor: "pointer",
+                      border: isSelected
+                        ? "2px solid #287bd1"
+                        : "1px solid #DCE8F5",
                     }}
                   >
-                    {isSelected
-                      ? `Remove (Priority ${priority})`
-                      : "Select Provider"}
-                  </button>
-                ) : (
-                  <p style={{ color: "#dc2626", fontWeight: "600" }}>
-                    Currently unavailable
+                    <h3>{provider.name}</h3>
+
+                    <p>
+                      <strong>Service:</strong> {provider.serviceCategory}
+                    </p>
+
+                    <p>
+                      <strong>Experience:</strong> {provider.experience} years
+                    </p>
+
+                    <p>
+                      <strong>Society:</strong> {provider.society}
+                    </p>
+
+                    <p>{provider.description}</p>
+
+                    <p>
+                      <strong>Availability:</strong> {provider.availability}
+                    </p>
+
+                    <p>
+                      <strong>Rating:</strong> {provider.rating}/5
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleProvider(provider._id)}
+                      style={{
+                        padding: "10px 16px",
+                        border: "none",
+                        borderRadius: "8px",
+                        background: isSelected ? "#64748b" : "#287bd1",
+                        color: "white",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {isSelected
+                        ? `Remove (Priority ${priority})`
+                        : "Select Provider"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {selectedProviders.length > 0 && (
+            <div style={{ marginTop: "25px" }}>
+              <h3 style={{ color: "#1e3a8a" }}>Your Provider Priority</h3>
+
+              {selectedProviders.map((id, index) => {
+                const provider = providers.find((p) => p._id === id);
+
+                return (
+                  <p key={id}>
+                    {index + 1}. {provider?.name}
                   </p>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                );
+              })}
+            </div>
+          )}
+
+          {message && (
+            <p style={{ color: "#1e3a8a", marginTop: "15px" }}>
+              {message}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={sendRequest}
+            disabled={sending || selectedProviders.length === 0}
+            style={{
+              marginTop: "20px",
+              padding: "12px 24px",
+              background: "#16a34a",
+              color: "white",
+              border: "none",
+              borderRadius: "8px",
+              cursor: "pointer",
+              fontWeight: "600",
+              opacity: sending || selectedProviders.length === 0 ? 0.6 : 1,
+            }}
+          >
+            {sending ? "Sending Request..." : "Send Service Request"}
+          </button>
+        </>
       )}
-
-      {selectedProviders.length > 0 && (
-        <div style={{ marginTop: "25px" }}>
-          <h3 style={{ color: "#1e3a8a" }}>Your Provider Priority</h3>
-
-          {selectedProviders.map((id, index) => {
-            const provider = providers.find((p) => p._id === id);
-
-            return (
-              <p key={id}>
-                {index + 1}. {provider?.name}
-              </p>
-            );
-          })}
-        </div>
-      )}
-
-      {message && (
-        <p style={{ color: "#1e3a8a", marginTop: "15px" }}>
-          {message}
-        </p>
-      )}
-
-      <button
-        type="button"
-        onClick={sendRequest}
-        disabled={sending || issues.length === 0}
-        style={{
-          marginTop: "20px",
-          padding: "12px 24px",
-          background: "#16a34a",
-          color: "white",
-          border: "none",
-          borderRadius: "8px",
-          cursor: "pointer",
-          fontWeight: "600",
-          opacity: sending || issues.length === 0 ? 0.6 : 1,
-        }}
-      >
-        {sending ? "Sending Request..." : "Send Service Request"}
-      </button>
     </div>
   );
 }

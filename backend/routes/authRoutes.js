@@ -10,13 +10,15 @@ const router = express.Router();
 router.post("/register", async (req, res) => {
   try {
     const {
-      name,
-      email,
-      password,
-      society,
-      block,
-      flatNumber,
-    } = req.body;
+  name,
+  email,
+  password,
+  phone,
+  society,
+  block,
+  floor,
+  flatNumber,
+} = req.body;
 
     // Check required fields
     if (
@@ -25,7 +27,11 @@ router.post("/register", async (req, res) => {
       !password ||
       !society?.trim() ||
       !block?.trim() ||
-      !flatNumber?.trim()
+floor === undefined ||
+floor === "" ||
+!Number.isInteger(Number(floor)) ||
+Number(floor) < 0 ||
+!flatNumber?.trim()
     ) {
       return res.status(400).json({
         success: false,
@@ -61,6 +67,7 @@ router.post("/register", async (req, res) => {
       email: normalizedEmail,
       society: society.trim(),
       block: block.trim(),
+      floor: Number(floor),
       flatNumber: flatNumber.trim(),
     });
 
@@ -76,29 +83,32 @@ router.post("/register", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create user account
-    const user = await User.create({
-      name: officialResident.name,
-      email: normalizedEmail,
-      password: hashedPassword,
-      role: "resident",
-      isVerifiedResident: true,
-      phone: officialResident.phone,
-      residence: {
-        apartment: officialResident.society,
-        block: officialResident.block,
-        roomNumber: officialResident.flatNumber,
-      },
-    });
+      const user = await User.create({
+        name: officialResident.name,
+        email: normalizedEmail,
+        password: hashedPassword,
+        role: "resident",
+        isVerifiedResident: true,
+        phone: officialResident.phone,
+        residence: {
+    apartment: officialResident.society,
+    block: officialResident.block,
+    floor: officialResident.floor,
+    roomNumber: officialResident.flatNumber,
+  },
+      });
 
     return res.status(201).json({
       success: true,
       message: "Registration successful. You can now login.",
       user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  phone: user.phone,
+  role: user.role,
+  residence: user.residence,
+},
     });
   } catch (error) {
     console.error("Registration error:", error);
@@ -148,6 +158,25 @@ router.post("/login", async (req, res) => {
         message: "Invalid email or password",
       });
     }
+    // RESTORE RESIDENT DETAILS FROM OFFICIAL RECORD
+if (user.role === "resident") {
+  const officialResident = await Resident.findOne({
+    email: normalizedEmail,
+  });
+
+  if (officialResident) {
+    user.phone = officialResident.phone || "";
+
+    user.residence = {
+      apartment: officialResident.society,
+      block: officialResident.block,
+      floor: officialResident.floor,
+      roomNumber: officialResident.flatNumber,
+    };
+
+    await user.save();
+  }
+}
 
     // Check JWT secret
     if (!process.env.JWT_SECRET) {
@@ -171,11 +200,13 @@ router.post("/login", async (req, res) => {
       message: "Login successful",
       token,
       user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  phone: user.phone,
+  role: user.role,
+  residence: user.residence,
+},
     });
   } catch (error) {
     console.error("Login error:", error);

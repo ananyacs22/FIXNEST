@@ -7,6 +7,8 @@ import Auth from "./Auth";
 import ServiceProviders from "./ServiceProviders";
 import ProviderDashboard from "./ProviderDashboard";
 import ProviderLogin from "./ProviderLogin";
+import MyReports from "./MyReports";
+import NotificationBell from "./NotificationBell";
 
 // HOME PAGE
 function HomePage({ onResidentLogin, onAdminLogin, onProviderLogin }) {
@@ -51,9 +53,10 @@ function HomePage({ onResidentLogin, onAdminLogin, onProviderLogin }) {
           <button style={styles.adminButton} onClick={onAdminLogin}>
             Admin Login
           </button>
+
           <button style={styles.navButton} onClick={onProviderLogin}>
-  Provider Login
-</button>
+            Provider Login
+          </button>
         </div>
       </nav>
 
@@ -172,14 +175,15 @@ function App() {
       return null;
     }
   });
+
   const [providerUser, setProviderUser] = useState(() => {
-  try {
-    const user = JSON.parse(localStorage.getItem("fixnestUser"));
-    return user?.role === "provider" ? user : null;
-  } catch {
-    return null;
-  }
-});
+    try {
+      const user = JSON.parse(localStorage.getItem("fixnestUser"));
+      return user?.role === "provider" ? user : null;
+    } catch {
+      return null;
+    }
+  });
 
   // RESIDENT LOGIN
   const handleResidentLogin = (user) => {
@@ -194,38 +198,43 @@ function App() {
     setAdminUser(user);
     setPage("admin");
   };
+
+  // PROVIDER LOGIN
   const handleProviderLogin = (user) => {
-  if (user?.role !== "provider") return;
-  setProviderUser(user);
-  setPage("providerDashboard");
-};
+    if (user?.role !== "provider") return;
+
+    setProviderUser(user);
+    setPage("providerDashboard");
+  };
 
   // LOGOUT AND RETURN HOME
   const handleGoHome = () => {
-  localStorage.removeItem("fixnestToken");
-  localStorage.removeItem("fixnestUser");
+    localStorage.removeItem("fixnestToken");
+    localStorage.removeItem("fixnestUser");
 
-  setResidentUser(null);
-  setAdminUser(null);
-  setProviderUser(null);
+    setResidentUser(null);
+    setAdminUser(null);
+    setProviderUser(null);
 
-  setPage("home");
-};
+    setPage("home");
+  };
 
   // LANDING PAGE
   if (page === "home") {
-  return (
-    <HomePage
-      onResidentLogin={() => setPage("resident")}
-      onAdminLogin={() =>
-        setPage(adminUser ? "admin" : "adminLogin")
-      }
-      onProviderLogin={() =>
-        setPage(providerUser ? "providerDashboard" : "providerLogin")
-      }
-    />
-  );
-}
+    return (
+      <HomePage
+        onResidentLogin={() =>
+          setPage(residentUser ? "residentDashboard" : "resident")
+        }
+        onAdminLogin={() =>
+          setPage(adminUser ? "admin" : "adminLogin")
+        }
+        onProviderLogin={() =>
+          setPage(providerUser ? "providerDashboard" : "providerLogin")
+        }
+      />
+    );
+  }
 
   return (
     <div className="app">
@@ -249,6 +258,10 @@ function App() {
               </button>
             )}
 
+          {/* RESIDENT NOTIFICATIONS */}
+          {residentUser && <NotificationBell />}
+
+          {/* HOME BUTTON */}
           <button
             style={styles.portalButton}
             onClick={handleGoHome}
@@ -324,6 +337,19 @@ function App() {
               <span style={styles.cardLink}>Explore Issues →</span>
             </div>
 
+            {/* MY REPORTS */}
+            <div
+              onClick={() => setPage("myReports")}
+              style={styles.dashboardCard}
+            >
+              <div style={{ fontSize: "48px" }}>📋</div>
+              <h2 style={{ color: "#1d4ed8" }}>My Reports</h2>
+              <p style={styles.cardDescription}>
+                View issues reported by you and track their current status.
+              </p>
+              <span style={styles.cardLink}>Track My Reports →</span>
+            </div>
+
             {/* SERVICE PROVIDERS */}
             <div
               onClick={() => setPage("serviceProviders")}
@@ -348,6 +374,20 @@ function App() {
       {/* COMMUNITY ISSUES PAGE */}
       {page === "communityIssues" && residentUser && (
         <ReportIssue view="community" />
+      )}
+
+      {/* MY REPORTS PAGE */}
+      {page === "myReports" && residentUser && (
+        <div style={{ padding: "30px 6%", background: "#f8fbff", minHeight: "85vh" }}>
+          <button
+            style={styles.portalButton}
+            onClick={() => setPage("residentDashboard")}
+          >
+            ← Back to Dashboard
+          </button>
+
+          <MyReports />
+        </div>
       )}
 
       {/* SERVICE PROVIDERS PAGE */}
@@ -377,14 +417,16 @@ function App() {
           <AdminLogin onLogin={handleAdminLogin} />
         )
       )}
+
       {/* PROVIDER LOGIN */}
-{page === "providerLogin" && (
-  <ProviderLogin onLogin={handleProviderLogin} />
-)}
+      {page === "providerLogin" && (
+        <ProviderLogin onLogin={handleProviderLogin} />
+      )}
+
       {/* PROVIDER DASHBOARD */}
-{page === "providerDashboard" && (
-  <ProviderDashboard providerUser={providerUser} />
-)}
+      {page === "providerDashboard" && (
+        <ProviderDashboard providerUser={providerUser} />
+      )}
     </div>
   );
 }
@@ -446,33 +488,32 @@ const styles = {
   },
 
   hero: {
-  minHeight: "650px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  position: "relative",
-  overflow: "hidden",
+    minHeight: "650px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    overflow: "hidden",
+    backgroundImage: `
+      linear-gradient(
+        rgba(255, 255, 255, 0.20),
+        rgba(235, 245, 255, 0.30)
+      ),
+      url('/apartment-bg.jpeg')
+    `,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
+    padding: "70px 20px",
+    boxSizing: "border-box",
+  },
 
-  backgroundImage: `
-    linear-gradient(
-      rgba(255, 255, 255, 0.20),
-      rgba(235, 245, 255, 0.30)
-    ),
-    url('/apartment-bg.jpeg')
-  `,
-  backgroundSize: "cover",
-  backgroundPosition: "center",
-  backgroundRepeat: "no-repeat",
-
-  padding: "70px 20px",
-  boxSizing: "border-box",
-},
-heroOverlay: {
-  position: "absolute",
-  inset: 0,
-  background: "rgba(239, 247, 255, 0.15)",
-  backdropFilter: "none",
-},
+  heroOverlay: {
+    position: "absolute",
+    inset: 0,
+    background: "rgba(239, 247, 255, 0.15)",
+    backdropFilter: "none",
+  },
 
   heroContent: {
     position: "relative",
@@ -641,6 +682,7 @@ heroOverlay: {
   portalButtons: {
     display: "flex",
     gap: "12px",
+    alignItems: "center",
   },
 
   portalButton: {

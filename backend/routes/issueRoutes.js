@@ -6,6 +6,7 @@ const Issue = require("../models/Issue");
 const Resident = require("../models/Resident");
 const { auth, adminOnly } = require("../middleware/auth");
 const upload = require("../middleware/upload");
+const User = require("../models/User");
 
 // ==================================
 // CREATE ISSUE WITH IMAGE
@@ -18,49 +19,65 @@ router.post("/", auth, (req, res, next) => {
         message: error.message,
       });
     }
+
     console.log("Uploaded file:", req.file);
-console.log("Form data:", req.body);
+    console.log("Form data:", req.body);
 
     try {
-      const {
+      const loggedInUser = await User.findById(req.user.id);
+
+      if (
+        !loggedInUser ||
+        loggedInUser.role !== "resident" ||
+        !loggedInUser.isVerifiedResident
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Only verified residents can report issues.",
+        });
+      }
+
+      const residentAddress = loggedInUser.residence;
+
+     
+
+      const { title, description, category } = req.body;
+
+      const existingIssue = await Issue.findOne({
+        category,
+        "location.apartment": residentAddress.apartment,
+        "location.block": residentAddress.block,
+        "location.floor": residentAddress.floor,
+        "location.roomNumber": residentAddress.roomNumber,
+        status: { $ne: "Resolved" },
+      });
+
+      if (existingIssue) {
+        return res.status(409).json({
+          success: false,
+          duplicate: true,
+          message: "A similar unresolved issue already exists at this location.",
+          issue: existingIssue,
+        });
+      }
+
+      const issue = new Issue({
+        reportedBy: req.user.id,
+        reporterDetails: {
+          name: loggedInUser.name,
+          email: loggedInUser.email,
+          phone: loggedInUser.phone,
+        },
         title,
         description,
         category,
-        location,
-      } = req.body;
-      // CHECK FOR EXISTING UNRESOLVED ISSUE
-const existingIssue = await Issue.findOne({
-  category,
-  "location.apartment": location?.apartment,
-  "location.block": location?.block,
-  "location.floor": Number(location?.floor),
-  "location.roomNumber": location?.roomNumber,
-  status: { $ne: "Resolved" },
-});
-
-if (existingIssue) {
-  return res.status(409).json({
-    success: false,
-    duplicate: true,
-    message: "A similar unresolved issue already exists at this location.",
-    issue: existingIssue,
-  });
-}
-
-      const issue = new Issue({
-  reportedBy: req.user.id,
-  title,
-        description,
-        category,
         location: {
-          apartment: location?.apartment,
-          block: location?.block,
-          floor: location?.floor,
-          roomNumber: location?.roomNumber,
+          apartment: residentAddress.apartment,
+          block: residentAddress.block,
+          floor: residentAddress.floor,
+          roomNumber: residentAddress.roomNumber,
         },
-        image: req.file
-          ? `/uploads/${req.file.filename}`
-          : "",
+        image: req.file ? `/uploads/${req.file.filename}` : "",
       });
 
       const savedIssue = await issue.save();
@@ -146,6 +163,42 @@ if (req.user.role === "admin") {
     });
   }
 });
+// ==================================
+// GET ALL ISSUES REPORTED BY LOGGED-IN RESIDENT
+// ==================================
+router.get("/my", auth, async (req, res) => {
+  try {
+    if (req.user.role !== "resident") {
+      return res.status(403).json({
+        success: false,
+        message: "Only residents can access their reports",
+      });
+    }
+
+    const issues = await Issue.find({
+      reportedBy: req.user.id,
+    }).sort({
+      createdAt: -1,
+    });
+
+    res.status(200).json({
+      success: true,
+      count: issues.length,
+      issues,
+    });
+  } catch (error) {
+    console.error("Get my reports error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch your reports",
+    });
+  }
+});
+
+
+
+
   // ==================================
 // GET MY UNRESOLVED ISSUES
 // ==================================

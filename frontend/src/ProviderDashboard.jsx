@@ -6,6 +6,33 @@ function ProviderDashboard({ providerUser }) {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notifications, setNotifications] = useState([]);
+const [showNotifications, setShowNotifications] = useState(false);
+
+const unreadCount = notifications.filter(
+  (notification) => !notification.isRead
+).length;
+
+const fetchNotifications = async () => {
+  try {
+    const response = await api.get("/service-requests/notifications");
+    setNotifications(response.data.notifications || []);
+  } catch (err) {
+    console.error("Failed to fetch notifications:", err);
+  }
+};
+
+const markAsRead = async (notificationId) => {
+  try {
+    await api.patch(
+      `/service-requests/notifications/${notificationId}/read`
+    );
+
+    fetchNotifications();
+  } catch (err) {
+    console.error("Failed to mark notification as read:", err);
+  }
+};
 
   const fetchRequests = async () => {
     try {
@@ -22,8 +49,9 @@ function ProviderDashboard({ providerUser }) {
   };
 
   useEffect(() => {
-    fetchRequests();
-  }, []);
+  fetchRequests();
+  fetchNotifications();
+}, []); 
 
   const handleResponse = async (requestId, decision) => {
     try {
@@ -101,16 +129,114 @@ function ProviderDashboard({ providerUser }) {
           </p>
         </div>
 
-        <button
-          onClick={fetchRequests}
+        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+  <button
+    onClick={() => {
+      setShowNotifications(!showNotifications);
+      fetchNotifications();
+    }}
+    style={{
+      ...buttonStyle,
+      background: "#FFFFFF",
+      color: "#173858",
+      border: "1px solid #DCE8F5",
+      position: "relative",
+      fontSize: "20px",
+    }}
+  >
+    🔔
+    {unreadCount > 0 && (
+      <span
+        style={{
+          position: "absolute",
+          top: "-8px",
+          right: "-8px",
+          background: "#DC2626",
+          color: "white",
+          borderRadius: "50%",
+          minWidth: "20px",
+          height: "20px",
+          fontSize: "11px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {unreadCount}
+      </span>
+    )}
+  </button>
+
+  <button
+    onClick={fetchRequests}
+    style={{ ...buttonStyle, background: "#287bd1" }}
+  >
+    ↻ Refresh
+  </button>
+</div>
+            </header>
+
+      {showNotifications && (
+        <div
           style={{
-            ...buttonStyle,
-            background: "#287bd1",
+            background: "#FFFFFF",
+            padding: "22px",
+            borderRadius: "15px",
+            border: "1px solid #DCE8F5",
+            boxShadow: "0 5px 20px rgba(23,56,88,0.06)",
+            marginBottom: "25px",
           }}
         >
-          ↻ Refresh
-        </button>
-      </header>
+          <h2 style={{ marginTop: 0 }}>Notifications 🔔</h2>
+
+          {notifications.length === 0 ? (
+            <p style={{ color: "#587087" }}>
+              No notifications yet.
+            </p>
+          ) : (
+            notifications.map((notification) => (
+              <div
+                key={notification._id}
+                onClick={() => {
+                  if (!notification.isRead) {
+                    markAsRead(notification._id);
+                  }
+                }}
+                style={{
+                  padding: "15px",
+                  marginTop: "10px",
+                  borderRadius: "10px",
+                  background: notification.isRead ? "#F4F8FC" : "#EAF3FF",
+                  border: "1px solid #DCE8F5",
+                  cursor: notification.isRead ? "default" : "pointer",
+                }}
+              >
+                <p style={{ margin: 0, color: "#173858" }}>
+                  {notification.message}
+                </p>
+
+                <small style={{ color: "#587087" }}>
+                  {new Date(notification.createdAt).toLocaleString()}
+                </small>
+
+                {!notification.isRead && (
+                  <span
+                    style={{
+                      display: "block",
+                      color: "#287bd1",
+                      fontSize: "12px",
+                      fontWeight: "bold",
+                      marginTop: "6px",
+                    }}
+                  >
+                    NEW · Click to mark as read
+                  </span>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
       <section
         style={{

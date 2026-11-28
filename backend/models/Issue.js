@@ -13,6 +13,24 @@ const issueSchema = new mongoose.Schema(
   ref: "User",
   required: true,
 },
+reporterDetails: {
+  name: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  email: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true,
+  },
+  phone: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+},
 
     description: {
       type: String,

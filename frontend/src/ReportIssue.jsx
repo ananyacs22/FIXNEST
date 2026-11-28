@@ -2,17 +2,31 @@
 import { useEffect, useState, useRef } from "react";
 import api from "./api/axios";
 
+
 function ReportIssue({ view = "report" }) {
+  // LOGGED-IN USER DETAILS
+  const loggedInUser = JSON.parse(
+    localStorage.getItem("fixnestUser") || "{}"
+  );
+
+  const registeredAddress = loggedInUser.residence || {};
+
   // FORM STATE
   const [form, setForm] = useState({
-    apartment: "",
-    block: "",
-    floor: "",
-    roomNumber: "",
+    name: loggedInUser.name || "",
+    email: loggedInUser.email || "",
+    phone: loggedInUser.phone || "",
+    apartment: registeredAddress.apartment || "",
+    block: registeredAddress.block || "",
+    floor: registeredAddress.floor ?? "",
+    roomNumber: registeredAddress.roomNumber || "",
     title: "",
     category: "",
     description: "",
   });
+
+  // IMAGE STATE
+
 
   // IMAGE STATE
   const [selectedImage, setSelectedImage] = useState(null);
@@ -175,7 +189,10 @@ function ReportIssue({ view = "report" }) {
     try {
       // FORM DATA FOR IMAGE UPLOAD
       const issueData = new FormData();
-
+      // PERSONAL DETAILS
+issueData.append("name", form.name.trim());
+issueData.append("email", form.email.trim());
+issueData.append("phone", form.phone.trim());
       issueData.append("title", form.title.trim());
       issueData.append("description", form.description.trim());
       issueData.append("category", form.category);
@@ -212,15 +229,18 @@ function ReportIssue({ view = "report" }) {
       if (response.data.success) {
         setMessage("Issue reported successfully!");
 
-        setForm({
-          apartment: "",
-          block: "",
-          floor: "",
-          roomNumber: "",
-          title: "",
-          category: "",
-          description: "",
-        });
+       setForm({
+  name: loggedInUser.name || "",
+  email: loggedInUser.email || "",
+  phone: loggedInUser.phone || "",
+  apartment: registeredAddress.apartment || "",
+  block: registeredAddress.block || "",
+  floor: registeredAddress.floor ?? "",
+  roomNumber: registeredAddress.roomNumber || "",
+  title: "",
+  category: "",
+  description: "",
+});
 
         setSelectedImage(null);
         setImagePreview("");
@@ -283,7 +303,9 @@ function ReportIssue({ view = "report" }) {
       }));
     }
   };
-
+  console.log("REPORT ISSUE COMPONENT RENDERED");
+console.log("Logged-in user:", loggedInUser);
+console.log("Form:", form);
   // PAGE
   return (
     <div
@@ -399,6 +421,61 @@ function ReportIssue({ view = "report" }) {
         </p>
 
         <form onSubmit={handleSubmit}>
+
+{/* PERSONAL DETAILS */}
+<h3 style={{ color: "#173858", marginTop: "10px" }}>
+  👤 Personal Details
+</h3>
+
+<div
+  style={{
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+    gap: "18px",
+  }}
+>
+  <label style={labelStyle}>
+    Full Name
+    <input
+      name="name"
+      value={form.name}
+      onChange={handleChange}
+      placeholder="Enter your full name"
+      required
+      style={inputStyle}
+    />
+  </label>
+
+  <label style={labelStyle}>
+    Email Address
+    <input
+      type="email"
+      name="email"
+      value={form.email}
+      onChange={handleChange}
+      placeholder="Enter your email"
+      required
+      style={inputStyle}
+    />
+  </label>
+
+  <label style={labelStyle}>
+    Phone Number
+    <input
+      type="tel"
+      name="phone"
+      value={form.phone}
+      onChange={handleChange}
+      placeholder="Enter your phone number"
+      pattern="[0-9]{10}"
+      maxLength="10"
+      required
+      style={inputStyle}
+    />
+  </label>
+</div>
+
+
           {/* APARTMENT DETAILS */}
           <div
             style={{
@@ -412,55 +489,50 @@ function ReportIssue({ view = "report" }) {
               Apartment / Society
 
               <input
-                name="apartment"
-                value={form.apartment}
-                onChange={handleChange}
-                placeholder="Green Valley Apartments"
-                required
-                style={inputStyle}
-              />
+  name="apartment"
+  value={form.apartment}
+  onChange={handleChange}
+  style={inputStyle}
+  readOnly
+/>
             </label>
 
             <label style={labelStyle}>
               Block / Wing
 
               <input
-                name="block"
-                value={form.block}
-                onChange={handleChange}
-                placeholder="Block A"
-                required
-                style={inputStyle}
-              />
+  name="block"
+  value={form.block}
+  onChange={handleChange}
+  readOnly
+  style={inputStyle}
+/>
             </label>
+
+            
+<label style={labelStyle}>
+  Floor
+  <input
+    name="floor"
+    type="number"
+    value={form.floor}
+    onChange={handleChange}
+    readOnly
+    style={inputStyle}
+  />
+</label>
+
 
             <label style={labelStyle}>
-              Floor
-
-              <input
-                name="floor"
-                type="number"
-                value={form.floor}
-                onChange={handleChange}
-                placeholder="3"
-                required
-                style={inputStyle}
-              />
-            </label>
-
-            <label style={labelStyle}>
-              Room / Flat Number
-
-              <input
-                name="roomNumber"
-                value={form.roomNumber}
-                onChange={handleChange}
-                placeholder="302"
-                required
-                style={inputStyle}
-              />
-            </label>
-          </div>
+    Room / Flat Number
+    <input
+      name="roomNumber"
+      value={form.roomNumber}
+      readOnly
+      style={inputStyle}
+    />
+  </label>
+</div>
 
           {/* TITLE */}
           <label style={formLabelStyle}>
@@ -789,6 +861,17 @@ function ReportIssue({ view = "report" }) {
             Loading community issues...
           </p>
         )}
+        {/* ERROR MESSAGE */}
+{!fetching && error && (
+  <p style={{
+    color: "#C0392B",
+    background: "#FDECEC",
+    padding: "15px",
+    borderRadius: "8px",
+  }}>
+    {error}
+  </p>
+)}
 
         {/* EMPTY */}
         {!fetching && !error && issues.length === 0 && (

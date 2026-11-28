@@ -69,3 +69,24 @@
     grid-template-columns: 1fr;
   }
 }
+.admin-navigation {
+  display: flex;
+  gap: 15px;
+  margin: 25px 0;
+  flex-wrap: wrap;
+}
+
+.admin-navigation button {
+  padding: 12px 22px;
+  border: 1px solid #DCE8F5;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #23415F;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-navigation button.active {
+  background: #234F7D;
+  color: #FFFFFF;
+}

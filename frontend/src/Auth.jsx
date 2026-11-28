@@ -8,8 +8,9 @@ function Auth({ onAuthSuccess }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [society, setSociety] = useState("");
-const [block, setBlock] = useState("");
-const [flatNumber, setFlatNumber] = useState("");
+  const [block, setBlock] = useState("");
+  const [floor, setFloor] = useState("");
+  const [flatNumber, setFlatNumber] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -22,14 +23,15 @@ const [flatNumber, setFlatNumber] = useState("");
 
     try {
       if (!isLogin) {
-  await api.post("/auth/register", {
-    name,
-    email,
-    password,
-    society,
-    block,
-    flatNumber,
-  });
+        await api.post("/auth/register", {
+  name,
+  email,
+  password,
+  society,
+  block,
+  floor: Number(floor),
+  flatNumber,
+});
 
         setMessage("Registration successful! Logging you in...");
       }
@@ -41,10 +43,16 @@ const [flatNumber, setFlatNumber] = useState("");
 
       const { token, user } = response.data;
 
-      localStorage.setItem("fixnestToken", token);
-      localStorage.setItem("fixnestUser", JSON.stringify(user));
+// Allow only residents
+if (user.role !== "resident") {
+  setError("Access denied. Resident account required.");
+  return;
+}
 
-      onAuthSuccess(user);
+localStorage.setItem("fixnestToken", token);
+localStorage.setItem("fixnestUser", JSON.stringify(user));
+
+onAuthSuccess(user);
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -98,36 +106,48 @@ const [flatNumber, setFlatNumber] = useState("");
               style={inputStyle}
             />
           )}
+
           {!isLogin && (
-  <>
-    <input
-      type="text"
-      placeholder="Society Name"
-      value={society}
-      onChange={(e) => setSociety(e.target.value)}
-      required
-      style={inputStyle}
-    />
+            <>
+              <input
+                type="text"
+                placeholder="Society Name"
+                value={society}
+                onChange={(e) => setSociety(e.target.value)}
+                required
+                style={inputStyle}
+              />
 
-    <input
-      type="text"
-      placeholder="Block"
-      value={block}
-      onChange={(e) => setBlock(e.target.value)}
-      required
-      style={inputStyle}
-    />
+              <input
+                type="text"
+                placeholder="Block"
+                value={block}
+                onChange={(e) => setBlock(e.target.value)}
+                required
+                style={inputStyle}
+              />
 
-    <input
-      type="text"
-      placeholder="Flat Number"
-      value={flatNumber}
-      onChange={(e) => setFlatNumber(e.target.value)}
-      required
-      style={inputStyle}
-    />
-  </>
-)}
+              <input
+                type="number"
+                placeholder="Floor Number"
+                value={floor}
+                onChange={(e) => setFloor(e.target.value)}
+                min="0"
+                step="1"
+                required
+                style={inputStyle}
+              />
+
+              <input
+                type="text"
+                placeholder="Flat Number"
+                value={flatNumber}
+                onChange={(e) => setFlatNumber(e.target.value)}
+                required
+                style={inputStyle}
+              />
+            </>
+          )}
 
           <input
             type="email"
@@ -189,16 +209,17 @@ const [flatNumber, setFlatNumber] = useState("");
           <button
             type="button"
             onClick={() => {
-  setIsLogin(!isLogin);
-  setError("");
-  setMessage("");
-  setName("");
-  setEmail("");
-  setPassword("");
-  setSociety("");
-  setBlock("");
-  setFlatNumber("");
-}}
+              setIsLogin(!isLogin);
+              setError("");
+              setMessage("");
+              setName("");
+              setEmail("");
+              setPassword("");
+              setSociety("");
+              setBlock("");
+              setFloor("");
+              setFlatNumber("");
+            }}
             style={{
               background: "none",
               border: "none",
