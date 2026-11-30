@@ -162,13 +162,39 @@ function ServiceProviders() {
 
   return (
     <div className="resident-providers" style={{ color: "#1e293b" }}>
-      <h2 style={{ color: "#1e3a8a", fontSize: "28px", fontWeight: "700" }}>
-        Available Service Providers
-      </h2>
+      <div style={{
+  textAlign: "center",
+  padding: "25px 20px 40px",
+}}>
+  <p style={{
+    color: "#287bd1",
+    fontWeight: "700",
+    letterSpacing: "2px",
+    fontSize: "13px",
+  }}>
+    STRONGER COMMUNITIES · BETTER LIVING
+  </p>
 
-      <p style={{ color: "#475569", fontSize: "16px", marginBottom: "20px" }}>
-        Explore service providers available in your society.
-      </p>
+  <h1 style={{
+    fontSize: "clamp(30px, 5vw, 42px)",
+    margin: "15px 0",
+    lineHeight: 1.2,
+    color: "#173858",
+  }}>
+    Service <span style={{ color: "#287bd1" }}>Providers</span>
+  </h1>
+
+  <p style={{
+    color: "#587087",
+    maxWidth: "650px",
+    margin: "0 auto",
+    lineHeight: "1.7",
+    fontSize: "16px",
+  }}>
+    Find trusted service providers in your society and connect
+    with the right professionals to resolve your issues.
+  </p>
+</div>
 
       <h3 style={{ color: "#1e3a8a" }}>Choose Your Issue</h3>
 

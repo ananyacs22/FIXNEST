@@ -1,6 +1,6 @@
 
 const mongoose = require("mongoose");
-const Notification = require("../models/Notification");
+
 const serviceRequestSchema = new mongoose.Schema(
   {
     issue: {

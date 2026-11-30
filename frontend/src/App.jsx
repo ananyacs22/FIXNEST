@@ -1,4 +1,4 @@
-
+import ResidentProfile from "./ResidentProfile";
 import React, { useState } from "react";
 import ReportIssue from "./ReportIssue";
 import AdminDashboard from "./components/AdminDashboard";
@@ -240,131 +240,133 @@ function App() {
     <div className="app">
 
       {/* PORTAL NAVIGATION */}
-      <div style={styles.portalNavbar}>
-        <h2 style={styles.portalLogo}>
-          FIX<span style={{ color: "#60a5fa" }}>NEST</span>
-        </h2>
+<div style={styles.portalNavbar}>
+  {/* FIXNEST LOGO */}
+  <h2 style={styles.portalLogo}>
+    FIX<span style={{ color: "#60a5fa" }}>NEST</span>
+  </h2>
 
-        <div style={styles.portalButtons}>
-          {residentUser &&
-            (page === "reportIssue" ||
-              page === "communityIssues" ||
-              page === "serviceProviders") && (
-              <button
-                style={styles.portalButton}
-                onClick={() => setPage("residentDashboard")}
-              >
-                📊 Dashboard
-              </button>
-            )}
+  {/* RIGHT SIDE BUTTONS */}
+  <div style={styles.portalButtons}>
 
-          {/* RESIDENT NOTIFICATIONS */}
-          {residentUser && <NotificationBell />}
+    {/* NOTIFICATIONS */}
+    {residentUser && <NotificationBell />}
 
-          {/* HOME BUTTON */}
-          <button
-            style={styles.portalButton}
-            onClick={handleGoHome}
-          >
-            🏠 Home
-          </button>
-        </div>
-      </div>
+    {/* DASHBOARD */}
+    {residentUser &&
+      (page === "reportIssue" ||
+        page === "communityIssues" ||
+        page === "myReports" ||
+        page === "serviceProviders" ||
+        page === "residentProfile") && (
+        <button
+          style={styles.portalButton}
+          onClick={() => setPage("residentDashboard")}
+        >
+          📊 Dashboard
+        </button>
+      )}
 
+    {/* HOME */}
+    <button
+      style={styles.portalButton}
+      onClick={handleGoHome}
+    >
+      🏠 Home
+    </button>
+
+  </div>
+</div>
       {/* RESIDENT LOGIN */}
       {page === "resident" && !residentUser && (
         <Auth onAuthSuccess={handleResidentLogin} />
       )}
 
-      {/* RESIDENT DASHBOARD */}
-      {page === "residentDashboard" && residentUser && (
-        <div
-          style={{
-            minHeight: "85vh",
-            background: "linear-gradient(135deg, #eef6ff, #ffffff)",
-            padding: "70px 8%",
-            fontFamily: "Arial, sans-serif",
-          }}
-        >
-          <div style={{ textAlign: "center", marginBottom: "55px" }}>
-            <h1
-              style={{
-                fontSize: "38px",
-                color: "#173b68",
-                marginBottom: "12px",
-              }}
-            >
-              Welcome to FIXNEST
-            </h1>
+{/* RESIDENT DASHBOARD */}
+{page === "residentDashboard" && residentUser && (
+  <div
+    style={{
+      minHeight: "85vh",
+      background: "linear-gradient(135deg, #eef6ff, #ffffff)",
+      padding: "70px 8%",
+      fontFamily: "Arial, sans-serif",
+    }}
+  >
+    <div style={{ textAlign: "center", marginBottom: "55px" }}>
+      <h1 style={{ fontSize: "38px", color: "#173b68", marginBottom: "12px" }}>
+        Welcome to FIXNEST
+      </h1>
+      <p style={{ fontSize: "17px", color: "#64748b" }}>
+        Your community, your voice. What would you like to do today?
+      </p>
+    </div>
 
-            <p style={{ fontSize: "17px", color: "#64748b" }}>
-              Your community, your voice. What would you like to do today?
-            </p>
-          </div>
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+        gap: "30px",
+        maxWidth: "1150px",
+        margin: "auto",
+      }}
+    >
+      {/* REPORT AN ISSUE */}
+      <div onClick={() => setPage("reportIssue")} style={styles.dashboardCard}>
+        <div style={{ fontSize: "48px" }}>📝</div>
+        <h2 style={{ color: "#1d4ed8" }}>Report an Issue</h2>
+        <p style={styles.cardDescription}>
+          Report problems in your community and get them resolved.
+        </p>
+        <span style={styles.cardLink}>Get Started →</span>
+      </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: "30px",
-              maxWidth: "1150px",
-              margin: "auto",
-            }}
-          >
-            {/* REPORT AN ISSUE */}
-            <div
-              onClick={() => setPage("reportIssue")}
-              style={styles.dashboardCard}
-            >
-              <div style={{ fontSize: "48px" }}>📝</div>
-              <h2 style={{ color: "#1d4ed8" }}>Report an Issue</h2>
-              <p style={styles.cardDescription}>
-                Report problems in your community and get them resolved.
-              </p>
-              <span style={styles.cardLink}>Get Started →</span>
-            </div>
+      {/* COMMUNITY ISSUES */}
+      <div onClick={() => setPage("communityIssues")} style={styles.dashboardCard}>
+        <div style={{ fontSize: "48px" }}>🏘️</div>
+        <h2 style={{ color: "#1d4ed8" }}>Community Issues</h2>
+        <p style={styles.cardDescription}>
+          Explore reported problems and see what's happening around you.
+        </p>
+        <span style={styles.cardLink}>Explore Issues →</span>
+      </div>
 
-            {/* COMMUNITY ISSUES */}
-            <div
-              onClick={() => setPage("communityIssues")}
-              style={styles.dashboardCard}
-            >
-              <div style={{ fontSize: "48px" }}>🏘️</div>
-              <h2 style={{ color: "#1d4ed8" }}>Community Issues</h2>
-              <p style={styles.cardDescription}>
-                Explore reported problems and see what's happening around you.
-              </p>
-              <span style={styles.cardLink}>Explore Issues →</span>
-            </div>
+      {/* MY REPORTS */}
+      <div onClick={() => setPage("myReports")} style={styles.dashboardCard}>
+        <div style={{ fontSize: "48px" }}>📋</div>
+        <h2 style={{ color: "#1d4ed8" }}>My Reports</h2>
+        <p style={styles.cardDescription}>
+          View issues reported by you and track their current status.
+        </p>
+        <span style={styles.cardLink}>Track My Reports →</span>
+      </div>
 
-            {/* MY REPORTS */}
-            <div
-              onClick={() => setPage("myReports")}
-              style={styles.dashboardCard}
-            >
-              <div style={{ fontSize: "48px" }}>📋</div>
-              <h2 style={{ color: "#1d4ed8" }}>My Reports</h2>
-              <p style={styles.cardDescription}>
-                View issues reported by you and track their current status.
-              </p>
-              <span style={styles.cardLink}>Track My Reports →</span>
-            </div>
+      {/* SERVICE PROVIDERS */}
+      <div onClick={() => setPage("serviceProviders")} style={styles.dashboardCard}>
+        <div style={{ fontSize: "48px" }}>🛠️</div>
+        <h2 style={{ color: "#1d4ed8" }}>Service Providers</h2>
+        <p style={styles.cardDescription}>
+          Explore available service providers in your society.
+        </p>
+        <span style={styles.cardLink}>View Providers →</span>
+      </div>
 
-            {/* SERVICE PROVIDERS */}
-            <div
-              onClick={() => setPage("serviceProviders")}
-              style={styles.dashboardCard}
-            >
-              <div style={{ fontSize: "48px" }}>🛠️</div>
-              <h2 style={{ color: "#1d4ed8" }}>Service Providers</h2>
-              <p style={styles.cardDescription}>
-                Explore available service providers in your society.
-              </p>
-              <span style={styles.cardLink}>View Providers →</span>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* MY PROFILE */}
+      <div onClick={() => setPage("residentProfile")} style={styles.dashboardCard}>
+        <div style={{ fontSize: "48px" }}>👤</div>
+        <h2 style={{ color: "#1d4ed8" }}>My Profile</h2>
+        <p style={styles.cardDescription}>
+          View your personal details, verified residence and manage your account.
+        </p>
+        <span style={styles.cardLink}>View Profile →</span>
+      </div>
+    </div>
+  </div>
+)}
+{/* RESIDENT PROFILE */}
+{page === "residentProfile" && residentUser && (
+  <ResidentProfile onDashboard={() => setPage("residentDashboard")} />
+)}
+
 
       {/* REPORT ISSUE PAGE */}
       {page === "reportIssue" && residentUser && (
@@ -377,32 +379,18 @@ function App() {
       )}
 
       {/* MY REPORTS PAGE */}
-      {page === "myReports" && residentUser && (
-        <div style={{ padding: "30px 6%", background: "#f8fbff", minHeight: "85vh" }}>
-          <button
-            style={styles.portalButton}
-            onClick={() => setPage("residentDashboard")}
-          >
-            ← Back to Dashboard
-          </button>
-
-          <MyReports />
-        </div>
-      )}
+{page === "myReports" && residentUser && (
+  <div style={{ padding: "30px 6%", background: "#f8fbff", minHeight: "85vh" }}>
+    <MyReports />
+  </div>
+)}
 
       {/* SERVICE PROVIDERS PAGE */}
-      {page === "serviceProviders" && residentUser && (
-        <div style={{ padding: "30px 6%", background: "#f8fbff", minHeight: "85vh" }}>
-          <button
-            style={styles.portalButton}
-            onClick={() => setPage("residentDashboard")}
-          >
-            ← Back to Dashboard
-          </button>
-
-          <ServiceProviders />
-        </div>
-      )}
+{page === "serviceProviders" && residentUser && (
+  <div style={{ padding: "30px 6%", background: "#f8fbff", minHeight: "85vh" }}>
+    <ServiceProviders />
+  </div>
+)}
 
       {/* ADMIN LOGIN */}
       {page === "adminLogin" && (
@@ -665,25 +653,31 @@ const styles = {
   },
 
   portalNavbar: {
-    background: "#173858",
-    padding: "14px 6%",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-  },
+  background: "#173858",
+  padding: "14px 6%",
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  flexWrap: "wrap",
+  width: "100%",
+  boxSizing: "border-box",
+},
 
-  portalLogo: {
-    color: "#ffffff",
-    margin: 0,
-    fontSize: "25px",
-  },
+portalLogo: {
+  color: "#ffffff",
+  margin: 0,
+  fontSize: "25px",
+  flexShrink: 0,
+},
 
-  portalButtons: {
-    display: "flex",
-    gap: "12px",
-    alignItems: "center",
-  },
+portalButtons: {
+  display: "flex",
+  gap: "12px",
+  alignItems: "center",
+  justifyContent: "flex-end",
+  marginLeft: "auto",
+  flexWrap: "wrap",
+},
 
   portalButton: {
     background: "#287bd1",

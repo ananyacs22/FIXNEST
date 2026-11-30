@@ -352,4 +352,36 @@ router.patch(
   }
 );
 
+// ADMIN: View all service requests
+router.get("/admin/all", verifyToken, async (req, res) => {
+  try {
+    if (req.user.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Only admins can view all service requests.",
+      });
+    }
+
+    const requests = await ServiceRequest.find()
+      .populate("resident", "name email phone residence")
+      .populate("issue", "title category description location status")
+      .populate("preferredProviders.provider", "name email phone serviceCategory")
+      .populate("currentProvider", "name email phone serviceCategory")
+      .populate("assignedProvider", "name email phone serviceCategory")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      requests,
+    });
+  } catch (error) {
+    console.error("Admin service requests error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch service requests.",
+    });
+  }
+});
+
 module.exports = router;

@@ -55,6 +55,7 @@ const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const providerRoutes = require("./routes/providerRoutes");
 const serviceRequestRoutes = require("./routes/serviceRequestRoutes");
+const profileRoutes = require("./routes/profileRoutes");
 
 dotenv.config();
 
@@ -76,6 +77,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/providers", providerRoutes);
 app.use("/api/service-requests", serviceRequestRoutes);
+app.use("/api/profile", profileRoutes);
 
 // Default route
 app.get("/", (req, res) => {

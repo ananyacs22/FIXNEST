@@ -14,7 +14,45 @@ const [residents, setResidents] = useState([]);
 const [residentLoading, setResidentLoading] = useState(false);
 const [residentError, setResidentError] = useState("");
 const [activePage, setActivePage] = useState("residents");
+// SERVICE REQUEST MANAGEMENT
+const [serviceRequests, setServiceRequests] = useState([]);
+const [serviceRequestLoading, setServiceRequestLoading] = useState(false);
+const [serviceRequestError, setServiceRequestError] = useState("");
+const [expandedRequestId, setExpandedRequestId] = useState(null);
+const [selectedRequestFilter, setSelectedRequestFilter] = useState("all");
+const totalRequests = serviceRequests.length;
 
+const waitingRequests = serviceRequests.filter(
+  (request) => request.status === "Waiting for Provider"
+).length;
+
+const acceptedRequests = serviceRequests.filter(
+  (request) => request.status === "Accepted"
+).length;
+
+const declinedRequests = serviceRequests.filter(
+  (request) => request.status === "All Providers Declined"
+).length;
+const issuesWithoutRequests = issues.filter((issue) => {
+  return !serviceRequests.some((request) => {
+    const requestedIssueId =
+      request.issue?._id || request.issue;
+
+    return requestedIssueId?.toString() === issue._id?.toString();
+  });
+});
+const completedRequests = serviceRequests.filter(
+  (request) => request.status === "Completed"
+).length;
+const filteredServiceRequests =
+  selectedRequestFilter === "all"
+    ? serviceRequests
+    : serviceRequests.filter(
+        (request) => request.status === selectedRequestFilter
+      );
+
+const showIssuesWithoutRequests =
+  selectedRequestFilter === "noRequests";
 const [residentForm, setResidentForm] = useState({
   name: "",
   email: "",
@@ -91,6 +129,23 @@ const fetchProviders = async () => {
     );
   } finally {
     setProviderLoading(false);
+  }
+};
+const fetchServiceRequests = async () => {
+  try {
+    setServiceRequestLoading(true);
+    setServiceRequestError("");
+
+    const response = await api.get("/service-requests/admin/all");
+
+    setServiceRequests(response.data.requests || []);
+  } catch (err) {
+    setServiceRequestError(
+      err.response?.data?.message ||
+        "Failed to load service requests."
+    );
+  } finally {
+    setServiceRequestLoading(false);
   }
 };
 const handleProviderSubmit = async (e) => {
@@ -469,6 +524,15 @@ const handleStatusChange = async (issueId, newStatus) => {
   >
     Issue Management
   </button>
+  <button
+  className={activePage === "serviceRequests" ? "active" : ""}
+  onClick={() => {
+    setActivePage("serviceRequests");
+    fetchServiceRequests();
+  }}
+>
+  Service Request Management
+</button>
 </div>
         {activePage === "residents" && (
   <>
@@ -1084,6 +1148,483 @@ const handleStatusChange = async (issueId, newStatus) => {
       </section>
         </>
 )}
+
+{activePage === "serviceRequests" && (
+  <section
+    style={{
+      background: "#FFFFFF",
+      padding: "25px",
+      borderRadius: "15px",
+      border: "1px solid #DCE8F5",
+      boxShadow: "0 5px 20px rgba(23,56,88,0.04)",
+    }}
+  >
+    {/* HEADER */}
+    <div style={{
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: "15px",
+      marginBottom: "25px",
+    }}>
+      <div>
+        <h2 style={{ margin: 0, color: "#173858" }}>
+          Service Request Management
+        </h2>
+        <p style={{ color: "#587087" }}>
+          Monitor resident requests and provider responses.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onClick={fetchServiceRequests}
+        disabled={serviceRequestLoading}
+        style={{
+          background: "#287bd1",
+          color: "#FFFFFF",
+          border: "none",
+          padding: "11px 18px",
+          borderRadius: "8px",
+          cursor: "pointer",
+          fontWeight: "600",
+        }}
+      >
+        {serviceRequestLoading ? "Loading..." : "↻ Refresh"}
+      </button>
+    </div>
+
+    {serviceRequestError && (
+      <p style={{ color: "#C0392B" }}>
+        {serviceRequestError}
+      </p>
+    )}
+
+    {serviceRequestLoading ? (
+      <p>Loading service requests...</p>
+    ) : serviceRequests.length === 0 ? (
+      <div style={{ textAlign: "center", padding: "35px" }}>
+        <h3>No service requests found</h3>
+        <p style={{ color: "#587087" }}>
+          Resident service requests will appear here.
+        </p>
+      </div>
+    ) : (
+      <>
+        {/* SERVICE REQUEST SUMMARY */}
+<div style={{
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+  gap: "15px",
+  marginBottom: "30px",
+}}>
+  {[
+    { label: "Total Requests", count: totalRequests, color: "#287bd1" },
+    { label: "Waiting for Provider", count: waitingRequests, color: "#D99A22" },
+    { label: "Accepted", count: acceptedRequests, color: "#16865D" },
+    { label: "All Providers Declined", count: declinedRequests, color: "#C0392B" },
+    { label: "Completed", count: completedRequests, color: "#6C63A8" },
+      {
+    label: "Issues Without Requests",
+    count: issuesWithoutRequests.length,
+    color: "#E67E22",
+  },
+  ].map((item) => (
+    
+<div
+  key={item.label}
+  onClick={() => {
+    const filters = {
+      "Total Requests": "all",
+      "Waiting for Provider": "Waiting for Provider",
+      "Accepted": "Accepted",
+      "All Providers Declined": "All Providers Declined",
+      "Completed": "Completed",
+      "Issues Without Requests": "noRequests",
+    };
+
+    setSelectedRequestFilter(filters[item.label]);
+    setExpandedRequestId(null);
+  }}
+  style={{
+    cursor: "pointer",
+    background:
+      selectedRequestFilter === (
+        item.label === "Issues Without Requests"
+          ? "noRequests"
+          : item.label === "Total Requests"
+          ? "all"
+          : item.label
+      )
+        ? "#E8F2FC"
+        : "#F8FBFF",
+    border: "1px solid #DCE8F5",
+    borderLeft: `4px solid ${item.color}`,
+    borderRadius: "10px",
+    padding: "18px",
+    transition: "0.2s",
+  }}
+>
+      <p style={{
+        color: "#587087",
+        fontSize: "13px",
+        margin: "0 0 10px",
+      }}>
+        {item.label}
+      </p>
+
+      <h2 style={{
+        color: item.color,
+        margin: 0,
+        fontSize: "27px",
+      }}>
+        {item.count}
+      </h2>
+    </div>
+  ))}
+</div>
+{showIssuesWithoutRequests && (
+  <>
+{/* ISSUES WITHOUT SERVICE REQUESTS */}
+<div style={{
+  background: "#FFF9F0",
+  border: "1px solid #F3D5AE",
+  borderRadius: "12px",
+  padding: "20px",
+  marginBottom: "25px",
+}}>
+  <h3 style={{ color: "#A65D12", marginTop: 0 }}>
+    Issues Awaiting Service Requests ({issuesWithoutRequests.length})
+  </h3>
+
+  {issuesWithoutRequests.length === 0 ? (
+    <p style={{ color: "#587087" }}>
+      All reported issues have service requests.
+    </p>
+  ) : (
+    <div style={{ display: "grid", gap: "12px" }}>
+      {issuesWithoutRequests.map((issue) => (
+        <div
+          key={issue._id}
+          style={{
+            background: "#FFFFFF",
+            border: "1px solid #F3D5AE",
+            borderRadius: "9px",
+            padding: "15px",
+          }}
+        >
+          <h4 style={{ color: "#173858", margin: "0 0 10px" }}>
+            {issue.title || "Untitled Issue"}
+          </h4>
+
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+            gap: "12px",
+          }}>
+            <DetailItem label="Category" value={issue.category} />
+            <DetailItem label="Status" value={issue.status} />
+            <DetailItem
+              label="Reported By"
+              value={
+                issue.reportedBy?.name ||
+                issue.reporterDetails?.name ||
+                "Unknown Resident"
+              }
+            />
+            <DetailItem label="Block" value={issue.location?.block} />
+            <DetailItem label="Apartment" value={issue.location?.apartment} />
+            <DetailItem label="Flat" value={issue.location?.roomNumber} />
+          </div>
+
+          {issue.description && (
+            <p style={{
+              color: "#587087",
+              marginBottom: 0,
+              marginTop: "12px",
+            }}>
+              <strong>Description:</strong> {issue.description}
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+</div>
+</>
+)}
+
+        <h3 style={{ color: "#173858", marginBottom: "20px" }}>
+          {selectedRequestFilter === "all" ? "All Requests" : selectedRequestFilter} ({filteredServiceRequests.length})
+        </h3>
+
+        <div style={{ display: "grid", gap: "15px" }}>
+          {filteredServiceRequests.map((request) => {
+            const isExpanded = expandedRequestId === request._id;
+
+            return (
+              <div
+                key={request._id}
+                style={{
+                  background: "#F8FBFF",
+                  border: "1px solid #DCE8F5",
+                  borderRadius: "12px",
+                  padding: "20px",
+                }}
+              >
+                {/* COMPACT REQUEST CARD */}
+                <div style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "15px",
+                }}>
+                  <div style={{ flex: 1, minWidth: "200px" }}>
+                    <h3 style={{
+                      color: "#173858",
+                      margin: "0 0 8px",
+                    }}>
+                      {request.issue?.title || "Issue unavailable"}
+                    </h3>
+
+                    <p style={{ margin: "5px 0", color: "#587087" }}>
+                      Resident: {request.resident?.name || "—"}
+                    </p>
+
+                    <p style={{
+                      margin: "5px 0",
+                      color: "#71859c",
+                      fontSize: "13px",
+                    }}>
+                      {request.createdAt
+                        ? new Date(request.createdAt).toLocaleString("en-IN")
+                        : "Date unavailable"}
+                    </p>
+                  </div>
+
+                  <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    flexWrap: "wrap",
+                  }}>
+                    <span style={{
+                      background: "#E8F2FC",
+                      color: "#287bd1",
+                      padding: "8px 13px",
+                      borderRadius: "20px",
+                      fontSize: "12px",
+                      fontWeight: "700",
+                    }}>
+                      {request.status}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedRequestId(
+                          isExpanded ? null : request._id
+                        )
+                      }
+                      style={{
+                        background: isExpanded ? "#E8F2FC" : "#287bd1",
+                        color: isExpanded ? "#287bd1" : "#FFFFFF",
+                        border: "1px solid #287bd1",
+                        padding: "10px 16px",
+                        borderRadius: "8px",
+                        cursor: "pointer",
+                        fontWeight: "600",
+                      }}
+                    >
+                      {isExpanded ? "Hide Details ↑" : "View Details ↓"}
+                    </button>
+                  </div>
+                </div>
+
+                {/* EXPANDED DETAILS */}
+                {isExpanded && (
+                  <div style={{ marginTop: "25px" }}>
+
+                    {/* RESIDENT DETAILS */}
+                    <div style={detailSectionStyle}>
+                      <h3 style={detailHeadingStyle}>
+                        👤 Resident Information
+                      </h3>
+
+                      <div style={detailGridStyle}>
+                        <DetailItem label="Name" value={request.resident?.name} />
+                        <DetailItem label="Email" value={request.resident?.email} />
+                        <DetailItem label="Phone" value={request.resident?.phone} />
+                        <DetailItem
+                          label="Apartment"
+                          value={request.resident?.residence?.apartment}
+                        />
+                        <DetailItem
+                          label="Block"
+                          value={request.resident?.residence?.block}
+                        />
+                        <DetailItem
+                          label="Floor"
+                          value={request.resident?.residence?.floor}
+                        />
+                        <DetailItem
+                          label="Flat"
+                          value={request.resident?.residence?.roomNumber}
+                        />
+                      </div>
+                    </div>
+
+                    {/* ISSUE DETAILS */}
+                    <div style={detailSectionStyle}>
+                      <h3 style={detailHeadingStyle}>
+                        📋 Issue Information
+                      </h3>
+
+                      <div style={detailGridStyle}>
+                        <DetailItem label="Issue Title" value={request.issue?.title} />
+                        <DetailItem label="Category" value={request.issue?.category} />
+                        <DetailItem label="Issue Status" value={request.issue?.status} />
+                        <DetailItem
+                          label="Apartment"
+                          value={request.issue?.location?.apartment}
+                        />
+                        <DetailItem
+                          label="Block"
+                          value={request.issue?.location?.block}
+                        />
+                        <DetailItem
+                          label="Flat"
+                          value={request.issue?.location?.roomNumber}
+                        />
+                      </div>
+
+                      <div style={{ marginTop: "15px" }}>
+                        <DetailItem
+                          label="Description"
+                          value={request.issue?.description}
+                        />
+                      </div>
+                    </div>
+
+                    {/* PROVIDER HISTORY */}
+                    <div style={detailSectionStyle}>
+                      <h3 style={detailHeadingStyle}>
+                        🔧 Provider Response History
+                      </h3>
+
+                      {request.preferredProviders?.map((item, index) => (
+                        <div
+                          key={item._id || index}
+                          style={{
+                            background: "#FFFFFF",
+                            border: "1px solid #DCE8F5",
+                            borderRadius: "9px",
+                            padding: "15px",
+                            marginBottom: "12px",
+                          }}
+                        >
+                          <div style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                            gap: "10px",
+                          }}>
+                            <strong style={{ color: "#173858" }}>
+                              Priority {item.priority} —{" "}
+                              {item.provider?.name || "Provider unavailable"}
+                            </strong>
+
+                            <span style={{
+                              color:
+                                item.status === "Accepted"
+                                  ? "#16865D"
+                                  : item.status === "Denied"
+                                  ? "#C0392B"
+                                  : "#A66B00",
+                              fontWeight: "700",
+                              fontSize: "13px",
+                            }}>
+                              {item.status}
+                            </span>
+                          </div>
+
+                          <div style={detailGridStyle}>
+                            <DetailItem
+                              label="Category"
+                              value={item.provider?.serviceCategory}
+                            />
+                            <DetailItem
+                              label="Email"
+                              value={item.provider?.email}
+                            />
+                            <DetailItem
+                              label="Phone"
+                              value={item.provider?.phone}
+                            />
+                            <DetailItem
+                              label="Response Date"
+                              value={
+                                item.respondedAt
+                                  ? new Date(item.respondedAt).toLocaleString("en-IN")
+                                  : "Not responded yet"
+                              }
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* ASSIGNED PROVIDER */}
+                    <div style={{
+                      ...detailSectionStyle,
+                      background: "#EAF7F0",
+                      border: "1px solid #C5E8D4",
+                    }}>
+                      <h3 style={{ ...detailHeadingStyle, color: "#16865D" }}>
+                        ✓ Assigned Provider
+                      </h3>
+
+                      {request.assignedProvider ? (
+                        <div style={detailGridStyle}>
+                          <DetailItem
+                            label="Name"
+                            value={request.assignedProvider.name}
+                          />
+                          <DetailItem
+                            label="Email"
+                            value={request.assignedProvider.email}
+                          />
+                          <DetailItem
+                            label="Phone"
+                            value={request.assignedProvider.phone}
+                          />
+                          <DetailItem
+                            label="Category"
+                            value={request.assignedProvider.serviceCategory}
+                          />
+                        </div>
+                      ) : (
+                        <p style={{ color: "#587087" }}>
+                          No provider has been assigned yet.
+                        </p>
+                      )}
+                    </div>
+
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </>
+    )}
+  </section>
+)}
+
+
     </div>
   );
 }
@@ -1161,6 +1702,53 @@ function StatCard({ title, value, color, icon }) {
       >
         {value}
       </h2>
+    </div>
+  );
+}
+
+const detailSectionStyle = {
+  background: "#F4F8FC",
+  border: "1px solid #E3EDF7",
+  borderRadius: "10px",
+  padding: "18px",
+  marginBottom: "15px",
+};
+
+const detailHeadingStyle = {
+  color: "#173858",
+  marginTop: 0,
+  marginBottom: "18px",
+};
+
+const detailGridStyle = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+  gap: "16px",
+};
+
+function DetailItem({ label, value }) {
+  return (
+    <div style={{ minWidth: 0 }}>
+      <p style={{
+        color: "#71859c",
+        fontSize: "12px",
+        margin: "0 0 5px",
+        fontWeight: "600",
+      }}>
+        {label}
+      </p>
+
+      <p style={{
+        color: "#173858",
+        fontSize: "14px",
+        margin: 0,
+        fontWeight: "600",
+        overflowWrap: "anywhere",
+      }}>
+        {value !== undefined && value !== null && value !== ""
+          ? value
+          : "—"}
+      </p>
     </div>
   );
 }

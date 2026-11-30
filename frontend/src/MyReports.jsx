@@ -44,10 +44,39 @@ function MyReports() {
 
   return (
     <div style={styles.container}>
-      <div style={styles.header}>
-        <h1>My Reports</h1>
-        <p>Track the progress of issues reported by you.</p>
-      </div>
+      <div style={{
+  textAlign: "center",
+  padding: "15px 20px 35px",
+}}>
+  <p style={{
+    color: "#287bd1",
+    fontWeight: "700",
+    letterSpacing: "2px",
+    fontSize: "13px",
+  }}>
+    STRONGER COMMUNITIES · BETTER LIVING
+  </p>
+
+  <h1 style={{
+    fontSize: "clamp(30px, 5vw, 42px)",
+    margin: "15px 0",
+    lineHeight: 1.2,
+    color: "#173858",
+  }}>
+    My <span style={{ color: "#287bd1" }}>Reports</span>
+  </h1>
+
+  <p style={{
+    color: "#587087",
+    maxWidth: "650px",
+    margin: "0 auto",
+    lineHeight: "1.7",
+    fontSize: "16px",
+  }}>
+    Track the progress of issues reported by you and stay updated
+    on their resolution.
+  </p>
+</div>
 
       <div style={styles.summary}>
         <div style={styles.summaryCard}>
@@ -91,7 +120,15 @@ function MyReports() {
           {issues.map((issue) => (
             <div key={issue._id} style={styles.issueCard}>
               <div style={styles.cardTop}>
-                <h2>{issue.title}</h2>
+                <h2 style={{
+  color: "#173858",
+  fontSize: "20px",
+  fontWeight: "700",
+  margin: "0",
+  lineHeight: "1.4",
+}}>
+  {issue.title}
+</h2>
 
                 <span
                   style={{
