@@ -1,586 +1,469 @@
+<div align="center">
 
-# 🏠 FIXNEST
+# 🏡 FIXNEST
+### SMARTER COMMUNITIES · BETTER LIVING
 
-### Smart Service & Issue Management Platform
+**A Full-Stack Community Issue Reporting & Service Management Platform**
 
-FixNest is a web-based platform designed to simplify the process of reporting, tracking, and resolving everyday service and maintenance issues. It connects users with the appropriate service process, provides transparent issue tracking, and helps manage requests efficiently through a centralized system.
+Report community problems, connect with service providers, and track issues from submission to resolution — all in one place.
 
----
+![React](https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Node.js](https://img.shields.io/badge/Backend-Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/API-Express.js-000000?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/Database-MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
 
-## 📖 About the Project
+**REPORT · TRACK · RESOLVE**
 
-FixNest is developed to provide a simple and organized solution for handling service-related issues.
-
-Instead of relying on manual communication, calls, or scattered messages, users can submit an issue through the platform and monitor its progress from one place.
-
-The platform focuses on:
-
-- Easy issue reporting
-- Organized issue management
-- Transparent status tracking
-- Better communication
-- Faster resolution
-- Centralized service information
+</div>
 
 ---
 
-## 🎯 Project Objectives
+## 📑 Table of Contents
+1. [About FIXNEST](#-about-fixnest)
+2. [Problem Statement](#-problem-statement)
+3. [Objectives](#-objectives)
+4. [User Roles](#-user-roles)
+5. [Features](#-features)
+6. [Application Workflows](#-application-workflows)
+7. [Technology Stack](#-technology-stack)
+8. [System Architecture](#-system-architecture)
+9. [Database Design](#-database-design)
+10. [Project Structure](#-project-structure)
+11. [Installation and Setup](#-installation-and-setup)
+12. [Security](#-security)
+13. [Testing Checklist](#-testing-checklist)
+14. [Future Enhancements](#-future-enhancements)
 
-The main objectives of FixNest are:
+## 🌐 About FIXNEST
 
-1. To provide a centralized platform for reporting service and maintenance issues.
-2. To reduce the dependency on manual issue reporting.
-3. To make issue tracking simple and transparent.
-4. To improve communication between users and service providers/administrators.
-5. To organize reported issues based on their status and priority.
-6. To reduce the time required to identify and resolve problems.
-7. To provide a user-friendly and efficient digital service-management experience.
+**FIXNEST** is a web-based residential community issue reporting and service management platform. It provides a centralized space where residents can report maintenance problems, view issues raised by their neighbours, track report progress, and request assistance from service providers.
 
----
+Administrators can manage resident information, oversee community issues, and manage service providers. Providers can view service requests and accept or decline them.
 
-## ✨ Key Features
+FIXNEST aims to make residential community maintenance more **organized, transparent, and accessible** by connecting residents, service providers, and administrators through one platform.
 
-| Feature | Description |
+## ❗ Problem Statement
+
+In many residential communities, maintenance complaints are communicated through informal channels such as calls, messages, or direct conversations. This can make it difficult to:
+
+- Keep all complaints organized in one place.
+- Track the progress of a reported problem.
+- Identify repeated reports about the same unresolved issue.
+- Know what problems are affecting the wider community.
+- Find and coordinate with suitable service providers.
+- Keep residents informed about actions taken.
+
+FIXNEST addresses these challenges through a centralized, role-based web application.
+
+## 🎯 Objectives
+
+- Provide a convenient platform for reporting community issues.
+- Verify residents using official residential records.
+- Maintain a shared view of reported community problems.
+- Allow residents to upvote issues and show community support.
+- Track issues through clearly defined statuses.
+- Connect residents with suitable service providers.
+- Support priority-based service provider requests.
+- Notify residents about relevant service request updates.
+- Give administrators tools to manage the platform.
+
+## 👥 User Roles
+
+### 🏠 Resident
+Residents can:
+- Register using details that match official resident records.
+- Log in to their resident account.
+- View their profile and verified residential address.
+- Update their phone number.
+- Report issues with a title, category, description, and optional image.
+- Browse community issues and upvote reports.
+- View their own submissions in **My Reports**.
+- Browse approved service providers.
+- Request service for an eligible unresolved issue.
+- Receive in-app notifications about request updates.
+
+### 🧰 Service Provider
+Service providers can:
+- Log in through the provider portal.
+- Access the provider dashboard.
+- View service requests sent to them.
+- Accept or decline requests.
+- Respond to requests based on their service category and availability.
+
+Provider information includes details such as name, contact information, service category, experience, description, society, availability, rating, and approval status.
+
+### 🛡️ Administrator
+Administrators oversee the community platform through the admin dashboard. It includes:
+- **Resident Management:** manage resident information and official resident records.
+- **Service Provider Management:** review and manage provider information and approval.
+- **Issue Management:** view community reports and manage issue progress.
+
+## ✨ Features
+
+### 🔐 1. Official Resident Verification
+During resident registration, the submitted details are checked against the official resident records stored in the database. The verification uses:
+- Name
+- Email address
+- Society / apartment
+- Block
+- Floor
+- Flat number
+
+Registration is accepted only when the details match an official resident record. This helps prevent unauthorized users from registering as residents of a community.
+
+### 👤 2. Resident Profile
+The profile displays the resident's name, email, phone number, verification status, registered apartment, block, floor, flat number, and account creation date. Residents can update their phone number, while the registered address is read-only through the resident profile update feature.
+
+### 📝 3. Issue Reporting
+Residents can submit:
+- Issue title
+- Category
+- Description
+- Optional image
+
+Supported categories:
+- Streetlight
+- Water Leak
+- Pothole
+- Garbage
+- Electrical
+- Other
+
+The backend associates a report with the authenticated resident and their registered address rather than relying on address details submitted by the browser.
+
+### 🏘️ 4. Community Issues
+Residents can browse reports submitted within the community, view their details and status, and upvote issues to show support. This makes shared community problems more visible.
+
+### 📋 5. My Reports
+Residents can view the issues submitted from their own account and follow their current status from a dedicated page.
+
+### 🧰 6. Service Provider Directory
+Residents can browse approved providers and find services based on the required category. Provider profiles contain service-related information such as experience, description, and availability.
+
+### 🤝 7. Service Request Management
+For an eligible unresolved issue, a resident can select preferred providers and arrange them by priority. Providers can accept or decline requests. If a provider declines, the request can move to the next preferred provider. The resident is updated about the responses, including when all selected providers decline.
+
+The system restricts residents to requesting service for their own eligible unresolved issues and prevents duplicate active requests for the same issue.
+
+### 🔔 8. In-App Notifications
+The notification bell lets residents view updates related to service request activity. Notifications support unread/read status and can be marked as read.
+
+### 🧭 9. Separate Role Dashboards
+FIXNEST provides separate portal experiences for residents, service providers, and administrators, keeping each role's operations organized.
+
+## 🔄 Application Workflows
+
+### Resident and issue workflow
+
+<div align="center">
+
+**REGISTER** → **VERIFY** → **REPORT ISSUE** → **TRACK PROGRESS** → **RESOLUTION**
+
+</div>
+
+1. A resident registers with their residential details.
+2. The backend checks the details against official resident records.
+3. A verified resident submits a community issue.
+4. The issue is stored with the resident's authenticated account and registered address.
+5. The issue appears in the community issue listing.
+6. Administrators manage its progress.
+7. The resident follows the report through My Reports.
+
+### Issue status lifecycle
+
+| Status | Description |
 |---|---|
-| 📝 Issue Reporting | Users can report service or maintenance-related problems. |
-| 📷 Issue Details | Users can provide relevant information about the reported issue. |
-| 📊 Issue Tracking | Users can monitor the progress of their reported issues. |
-| 🔄 Status Management | Issues can move through different resolution stages. |
-| 👤 User Management | Provides a structured experience for users. |
-| 🛠️ Service Management | Helps organize and manage service requests. |
-| 📋 Issue Dashboard | Provides an overview of reported and ongoing issues. |
-| 🔔 Updates | Keeps users informed about the progress of their requests. |
-| 📌 Categorization | Issues can be organized according to their type/category. |
-| 💡 Centralized Management | Keeps service requests and their information in one place. |
+| **Reported** | A resident has submitted the issue. |
+| **Verified** | The issue has been reviewed and verified. |
+| **Assigned** | The issue has been assigned for handling. |
+| **In Progress** | Work on the issue is underway. |
+| **Resolved** | The issue has been resolved. |
 
----
+### Service request workflow
 
-# ⚙️ How FixNest Works
+1. The resident selects one of their eligible unresolved issues.
+2. The resident selects preferred service providers and sets their priority.
+3. The service request is created.
+4. A provider accepts or declines the request.
+5. If declined, the request can proceed to the next preferred provider.
+6. If accepted, the request is updated and the resident is notified.
+7. If all selected providers decline, the resident receives an update.
 
-FixNest follows a simple issue-management process.
+## 🧰 Technology Stack
 
-### Step 1 — User Identifies an Issue
+| Layer | Technology | Usage |
+|---|---|---|
+| Frontend | React | User interface and reusable components |
+| Styling | CSS3 and inline React styles | Page layout and visual design |
+| Language | JavaScript | Frontend and backend logic |
+| Runtime | Node.js | Backend runtime |
+| Framework | Express.js | API routes and server |
+| Database | MongoDB | Persistent application data |
+| ODM | Mongoose | Schemas, models, and database operations |
+| Authentication | JSON Web Token (JWT) | Protected user sessions and routes |
+| Password security | bcryptjs | Password hashing and comparison |
+| HTTP client | Axios | Frontend-to-backend communication |
+| File uploads | Multer | Issue image upload handling |
+| Version control | Git and GitHub | Source-code management |
 
-A user encounters a maintenance, service, or facility-related problem.
+## 🏗️ System Architecture
 
-### Step 2 — Issue is Reported
-
-The user opens FixNest and submits the required details about the problem.
-
-### Step 3 — Issue is Categorized
-
-The issue is organized according to its category/type so that it can be handled appropriately.
-
-### Step 4 — Issue is Assigned
-
-The reported issue can be reviewed and assigned to the appropriate person/service team.
-
-### Step 5 — Issue Resolution
-
-The responsible team works on the reported problem.
-
-### Step 6 — Status is Updated
-
-The issue status is updated as the problem moves through the resolution process.
-
-### Step 7 — User Tracks the Issue
-
-The user can check the current status and monitor the progress of the request.
-
-### Step 8 — Issue is Closed
-
-Once the issue has been resolved, the request is marked as completed/closed.
-
----
-
-# 🔄 Workflow
+FIXNEST follows a client-server architecture:
 
 ```text
-              ┌─────────────────┐
-              │      USER       │
-              └────────┬────────┘
-                       │
-                       ▼
-             ┌───────────────────┐
-             │ Identify an Issue │
-             └─────────┬─────────┘
-                       │
-                       ▼
-             ┌───────────────────┐
-             │  Report Issue     │
-             └─────────┬─────────┘
-                       │
-                       ▼
-             ┌───────────────────┐
-             │ Categorize Issue  │
-             └─────────┬─────────┘
-                       │
-                       ▼
-             ┌───────────────────┐
-             │ Review / Assign   │
-             └─────────┬─────────┘
-                       │
-                       ▼
-             ┌───────────────────┐
-             │ Work on Issue     │
-             └─────────┬─────────┘
-                       │
-                       ▼
-             ┌───────────────────┐
-             │ Update Status     │
-             └─────────┬─────────┘
-                       │
-                       ▼
-             ┌───────────────────┐
-             │ Issue Resolved    │
-             └─────────┬─────────┘
-                       │
-                       ▼
-             ┌───────────────────┐
-             │       CLOSED      │
-             └───────────────────┘
-````
-
----
-
-# 📄 Pages and Modules
-
-## 👤 User Module
-
-The User Module allows users to interact with the FixNest platform.
-
-### Main Functions
-
-* User registration/login
-* User dashboard
-* Report an issue
-* View submitted issues
-* Track issue status
-* View issue details
-* Monitor resolution progress
-
----
-
-## 📝 Issue Management Module
-
-This module handles the complete lifecycle of an issue.
-
-### Main Functions
-
-* Create an issue
-* Add issue description
-* Select issue category
-* Add relevant details
-* View issue information
-* Update issue status
-* Track resolution
-
----
-
-## 🛠️ Service Management Module
-
-This module helps organize the service process.
-
-### Main Functions
-
-* Manage service requests
-* Assign issues
-* Track pending work
-* Monitor ongoing issues
-* Mark completed requests
-
----
-
-## 📊 Dashboard Module
-
-The dashboard provides a centralized overview of the system.
-
-### Dashboard Information
-
-* Total issues
-* Pending issues
-* Ongoing issues
-* Resolved issues
-* Issue categories
-* Recent requests
-* Current issue status
-
----
-
-# 🖥️ Main Pages
-
-| Page                   | Purpose                                              |
-| ---------------------- | ---------------------------------------------------- |
-| 🏠 Home                | Introduces FixNest and its purpose.                  |
-| 🔐 Login               | Allows registered users to access the platform.      |
-| 📝 Register            | Allows new users to create an account.               |
-| 📊 Dashboard           | Displays an overview of issues and activities.       |
-| ➕ Report Issue         | Allows users to submit a new issue.                  |
-| 📋 My Issues           | Displays issues reported by the user.                |
-| 🔎 Issue Details       | Shows complete information about a particular issue. |
-| 📈 Tracking            | Allows users to monitor issue progress.              |
-| 🛠️ Service/Management | Helps manage reported service requests.              |
-| 👤 Profile             | Displays user information and account details.       |
-
----
-
-# 🧩 Modules
-
-| Module                  | Responsibility                                      |
-| ----------------------- | --------------------------------------------------- |
-| Authentication Module   | Handles user registration and login.                |
-| User Module             | Manages user-related information and activities.    |
-| Issue Module            | Handles issue creation and management.              |
-| Category Module         | Organizes issues based on their type.               |
-| Tracking Module         | Tracks the current status of issues.                |
-| Service Module          | Handles service requests and resolution activities. |
-| Dashboard Module        | Displays system statistics and issue summaries.     |
-| Admin/Management Module | Helps monitor and manage reported issues.           |
-
----
-
-# 💻 Technology Stack
-
-| Layer                   | Technology                         |
-| ----------------------- | ---------------------------------- |
-| Frontend                |  React + Tailwind                  |
-| Styling                 | CSS3                               |
-| Client-side Logic       | JavaScript                         |
-| Backend                 | Node.js + Express |
-| Database                | MongoDB           |
-| Development Environment | Visual Studio Code                 |
-| Version Control         | Git                                |
-| Repository              | GitHub                             |
-
-.
-
----
-
-# 🔧 How FixNest Handles an Issue
-
-Every issue follows a structured lifecycle.
-
-```text
-Reported
-   ↓
-Pending Review
-   ↓
-Assigned
-   ↓
-In Progress
-   ↓
-Resolved
-   ↓
-Closed
+┌────────────────────────────────────────┐
+│              REACT FRONTEND            │
+│                                        │
+│   Resident Portal                      │
+│   Service Provider Portal              │
+│   Administrator Portal                 │
+└───────────────────┬────────────────────┘
+                    │
+                    │ HTTP requests (Axios)
+                    ▼
+┌────────────────────────────────────────┐
+│          NODE.JS + EXPRESS API         │
+│                                        │
+│   Authentication and Authorization     │
+│   Profile and Resident Management      │
+│   Issue Management                     │
+│   Provider Management                  │
+│   Service Request Management           │
+│   Notification Management              │
+└───────────────────┬────────────────────┘
+                    │
+                    │ Mongoose
+                    ▼
+┌────────────────────────────────────────┐
+│                MONGODB                 │
+│                                        │
+│   Users · Residents · Issues           │
+│   Service Providers · Service Requests │
+│   Notifications                        │
+└────────────────────────────────────────┘
 ```
 
-### Issue Status
+The React frontend sends requests to the Express API. The backend authenticates users, validates permissions, executes application logic, and uses Mongoose to read and update MongoDB documents.
 
-| Status         | Meaning                                                 |
-| -------------- | ------------------------------------------------------- |
-| 🟡 Reported    | Issue has been submitted by the user.                   |
-| 🔵 Pending     | Issue is waiting for review/action.                     |
-| 🟣 Assigned    | Issue has been assigned to the responsible person/team. |
-| 🟠 In Progress | Work is currently being carried out.                    |
-| 🟢 Resolved    | The reported problem has been fixed.                    |
-| ⚫ Closed       | Issue lifecycle has been completed.                     |
+## 🗄️ Database Design
 
----
+FIXNEST uses MongoDB collections represented by Mongoose models.
 
-# 🔁 Issue Flow
+| Model | Purpose |
+|---|---|
+| **User** | Stores account details, hashed password, role, resident verification status, phone, and residential details. |
+| **Resident** | Stores official resident records used during registration verification. |
+| **Issue** | Stores issue title, reporter, category, description, status, location, image, and upvote information. |
+| **ServiceProvider** | Stores provider details, service category, experience, availability, approval status, and rating information. |
+| **ServiceRequest** | Stores the issue, resident, preferred providers, provider priority, responses, and request status. |
+| **Notification** | Stores the recipient, related service request, notification message/type, and read status. |
 
-```text
-User
- │
- ▼
-Login / Register
- │
- ▼
-Dashboard
- │
- ▼
-Report Issue
- │
- ├── Select Category
- │
- ├── Enter Description
- │
- └── Add Required Details
- │
- ▼
-Issue Created
- │
- ▼
-Issue Review
- │
- ▼
-Assignment
- │
- ▼
-Resolution Process
- │
- ▼
-Status Updates
- │
- ▼
-Issue Resolved
- │
- ▼
-Issue Closed
-```
+### Main data relationships
 
----
+- A **User** account has a role: resident, provider, or administrator.
+- An **Issue** is associated with the resident who reported it.
+- A **ServiceRequest** is associated with an issue and the resident who created it.
+- A service request maintains references to preferred providers and their responses.
+- A **Notification** belongs to a recipient and may reference a related service request.
 
-# 🎯 Use Cases
+MongoDB document references connect related records where required.
 
-FixNest can be used in multiple environments where service or maintenance issues need to be reported and tracked.
-
-### 🏫 Educational Institutions
-
-* Classroom maintenance
-* Electrical problems
-* Plumbing issues
-* Furniture damage
-* Internet/network problems
-* Hostel maintenance
-
-### 🏢 Offices
-
-* IT support requests
-* Equipment problems
-* Electrical issues
-* Facility maintenance
-* Infrastructure complaints
-
-### 🏘️ Residential Communities
-
-* Plumbing complaints
-* Electrical problems
-* Common-area maintenance
-* Security-related maintenance
-* Cleaning requests
-
-### 🏨 Other Organizations
-
-* Hospitals
-* Hotels
-* Apartments
-* Public facilities
-* Service organizations
-
----
-
-# 🌟 Project Impact
-
-FixNest aims to improve the way service-related issues are handled.
-
-### For Users
-
-* Easier issue reporting
-* Less manual communication
-* Transparent tracking
-* Better visibility of request status
-
-### For Management
-
-* Centralized issue records
-* Better organization
-* Easier monitoring
-* Improved workload management
-* Faster identification of unresolved issues
-
-### Overall Impact
-
-```text
-Manual Reporting
-       ↓
-Digital Issue Reporting
-       ↓
-Centralized Management
-       ↓
-Transparent Tracking
-       ↓
-Faster Resolution
-       ↓
-Better User Experience
-```
-
----
-
-# 🚀 Future Scope
-
-FixNest can be expanded with additional intelligent and automated features.
-
-### 🔮 Planned Improvements
-
-* 🤖 AI-based issue classification
-* 📸 Image-based issue detection
-* 🧠 Automatic priority prediction
-* 📍 Location-based issue reporting
-* 🔔 Real-time notifications
-* 💬 In-app communication
-* 📊 Advanced analytics
-* 📈 Service performance reports
-* ⭐ User feedback and rating system
-* 📱 Mobile application
-* ☁️ Cloud deployment
-* 🔐 Enhanced authentication and security
-* 🗺️ Location/map-based issue tracking
-* ⚡ Automatic assignment of issues to appropriate service teams
-
----
-
-# 📁 Project Structure
+## 📁 Project Structure
 
 ```text
 FIXNEST/
 │
-├── index.html
+├── backend/
+│   ├── middleware/
+│   │   └── authMiddleware.js
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── Resident.js
+│   │   ├── Issue.js
+│   │   ├── ServiceProvider.js
+│   │   ├── ServiceRequest.js
+│   │   └── Notification.js
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── adminRoutes.js
+│   │   ├── issueRoutes.js
+│   │   ├── providerroutes.js
+│   │   ├── serviceRequestRoutes.js
+│   │   └── profileRoutes.js
+│   ├── package.json
+│   └── server.js
 │
-├── pages/
-│   ├── login.html
-│   ├── register.html
-│   ├── dashboard.html
-│   ├── report-issue.html
-│   ├── my-issues.html
-│   ├── issue-details.html
-│   └── profile.html
-│
-├── css/
-│   ├── style.css
-│   ├── dashboard.css
-│   └── responsive.css
-│
-├── js/
-│   ├── script.js
-│   ├── login.js
-│   ├── dashboard.js
-│   └── issue.js
-│
-├── images/
-│   └── ...
-│
-├── assets/
-│   └── ...
+├── frontend/
+│   ├── public/
+│   │   └── apartment-bg.jpeg
+│   ├── src/
+│   │   ├── components/
+│   │   │   └── AdminDashboard.jsx
+│   │   ├── App.jsx
+│   │   ├── Auth.jsx
+│   │   ├── AdminLogin.jsx
+│   │   ├── ProviderLogin.jsx
+│   │   ├── ProviderDashboard.jsx
+│   │   ├── ResidentProfile.jsx
+│   │   ├── ReportIssue.jsx
+│   │   ├── MyReports.jsx
+│   │   ├── ServiceProviders.jsx
+│   │   ├── NotificationBell.jsx
+│   │   └── ...
+│   └── package.json
 │
 └── README.md
 ```
 
-> The structure above is a representative structure. Update the file/folder names to exactly match the files present in the FixNest repository.
+*This is a high-level view of the main project files. Other files and folders may also exist in the repository.*
 
----
+## 🚀 Installation and Setup
 
-# 🛠️ Run Locally
+### Prerequisites
+- Node.js and npm
+- MongoDB Atlas account or a local MongoDB server
+- Git
+- Visual Studio Code or another code editor
 
-Follow these steps to run FixNest on your local system.
-
-## 1. Clone the Repository
-
-```bash
-git clone <YOUR-GITHUB-REPOSITORY-URL>
-```
-
-## 2. Open the Project
+### 1. Clone the repository
 
 ```bash
+git clone https://github.com/ananyacs22/FIXNEST.git
 cd FIXNEST
 ```
 
-## 3. Open in Visual Studio Code
+### 2. Install backend dependencies
 
 ```bash
-code .
+cd backend
+npm install
 ```
 
-## 4. Run the Project
+### 3. Configure environment variables
 
-If FixNest is a frontend project, open `index.html` in a browser.
+Create a `.env` file inside the `backend` folder:
 
-For a better development experience, use the **Live Server** extension in Visual Studio Code.
+```env
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secret_key
+PORT=5000
+```
 
-### Using Live Server
+Use your own MongoDB connection string and a strong secret value for JWT.
 
-1. Open the FixNest project in VS Code.
-2. Install the **Live Server** extension.
-3. Open `index.html`.
-4. Right-click on the file.
-5. Select **Open with Live Server**.
-6. The FixNest website will open in your browser.
+### 4. Start the backend
+
+From the `backend` folder:
+
+```bash
+npm run dev
+```
+
+The backend API runs at:
+
+```text
+http://localhost:5000
+```
+
+### 5. Install frontend dependencies
+
+Open a second terminal from the project root:
+
+```bash
+cd frontend
+npm install
+```
+
+### 6. Start the frontend
+
+```bash
+npm run dev
+```
+
+Open the local development URL printed in the terminal. In the current Vite setup, it is typically:
+
+```text
+http://localhost:5173
+```
+
+Keep both terminals running while using FIXNEST.
+
+## 🔒 Security and Access Control
+
+The application includes several security measures:
+
+- Passwords are hashed with bcryptjs before storage.
+- JWT authentication protects private API routes.
+- Backend middleware checks the authenticated user and role.
+- Resident registration is validated against official resident records.
+- Resident-only issue and service-request actions require a verified resident.
+- Issue creation uses the authenticated resident's stored details and address.
+- The resident profile update route allows phone updates, not address changes.
+- Duplicate unresolved issue reports for the same category and location are restricted.
+- Duplicate active service requests for the same issue are restricted.
+- Administrative operations are limited to administrator accounts.
+
+## 🧪 Testing Checklist
+
+Use this checklist when testing the application:
+
+### Resident
+- [ ] Register with details matching an official resident record.
+- [ ] Confirm incorrect resident details are rejected.
+- [ ] Log in with a valid resident account.
+- [ ] View profile and verified address.
+- [ ] Update the phone number.
+- [ ] Submit an issue with and without an image.
+- [ ] Confirm the issue appears in Community Issues.
+- [ ] Upvote a community issue.
+- [ ] View submitted issues in My Reports.
+- [ ] Confirm an unverified account cannot submit an issue or service request.
+
+### Service Provider
+- [ ] Log in through the provider portal.
+- [ ] View service requests.
+- [ ] Accept a request.
+- [ ] Decline a request.
+- [ ] Confirm the next preferred provider is handled correctly.
+
+### Administrator
+- [ ] Log in through the admin portal.
+- [ ] View and manage resident records.
+- [ ] Manage provider approval.
+- [ ] View community issues.
+- [ ] Update issue status.
+
+### Notifications
+- [ ] Open the notification bell.
+- [ ] Confirm relevant service request updates appear.
+- [ ] Mark a notification as read.
+
+## 🛣️ Future Enhancements
+
+The following features are planned for future development:
+
+- **Mobile Push Notifications:** Notify residents and providers even when they are not actively using the website.
+- **Provider Ratings and Reviews:** Allow residents to rate completed services and provide feedback.
+- **Advanced Admin Analytics:** Add charts, issue statistics, and service-management insights.
+- **Expanded Community Engagement:** Add richer comments, issue following, and update features.
+- **Comprehensive Testing and Security:** Expand automated tests, validation, and security checks.
+- **Mobile Application:** Explore Android and iOS support after the web platform is completed and tested.
+
+## 🌱 Project Vision
+
+A better community begins when residents can raise concerns, administrators can act on them, and everyone can see the progress.
+
+FIXNEST brings these groups together in one platform to make community maintenance easier to report, manage, and resolve.
+
+<div align="center">
 
 ---
 
-# 📦 Requirements
+# 🏡 FIXNEST
+### A Better Community Starts With You.
 
-| Requirement         | Purpose                                       |
-| ------------------- | --------------------------------------------- |
-| Git                 | Version control and repository management     |
-| GitHub Account      | Source-code hosting                           |
-| Visual Studio Code  | Development environment                       |
-| Web Browser         | Running and testing the application           |
-| Live Server         | Local frontend development server             |
-| Backend Environment | Required if backend functionality is enabled  |
-| Database            | Required if database functionality is enabled |
+**REPORT · TRACK · RESOLVE**
 
----
+<sub>Built with React, Node.js, Express, and MongoDB.</sub>
 
-# 🔐 Security Considerations
-
-FixNest can incorporate security practices such as:
-
-* Secure user authentication
-* Password protection
-* Input validation
-* Access control
-* Secure database operations
-* Protection against unauthorized access
-* Secure handling of user information
-
----
-
-# 🧠 Why FixNest?
-
-Traditional issue reporting often depends on:
-
-* Verbal communication
-* Phone calls
-* Messages
-* Paper-based complaints
-* Unorganized follow-ups
-
-These approaches can make it difficult to track whether an issue has actually been addressed.
-
-**FixNest provides a centralized digital platform where issues can be reported, managed, tracked, and resolved systematically.**
-
----
-
-# 🌍 Vision
-
-The vision of FixNest is to create a smarter and more organized service-management ecosystem where reporting an issue is simple, tracking its progress is transparent, and resolving it becomes faster and more efficient.
-
----
-
-# 👥 Team
-
-### Team FixNest
-
-**Project Name:** FIXNEST
-
-**Project Type:** Web-Based Service & Issue Management Platform
-
----
-
-# 📜 License
-
-This project is developed for educational/project purposes.
-
----
-
-## ⭐ Conclusion
-
-FixNest transforms traditional service and maintenance issue reporting into a structured digital workflow.
-
-From **reporting an issue → assigning it → tracking progress → resolving it → closing the request**, FixNest provides a centralized approach to efficient issue management.
-
-> **FIXNEST — Report. Track. Resolve.**
-
-
+</div>
