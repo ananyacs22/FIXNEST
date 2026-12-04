@@ -459,11 +459,3 @@ FIXNEST brings these groups together in one platform to make community maintenan
 
 ---
 
-# 🏡 FIXNEST
-### A Better Community Starts With You.
-
-**REPORT · TRACK · RESOLVE**
-
-<sub>Built with React, Node.js, Express, and MongoDB.</sub>
-
-</div>
