@@ -74,7 +74,6 @@ const [providerForm, setProviderForm] = useState({
   serviceCategory: "",
   experience: "",
   description: "",
-  society: "",
 });
 
   // FETCH ISSUES
@@ -169,7 +168,6 @@ const handleProviderSubmit = async (e) => {
       serviceCategory: "",
       experience: "",
       description: "",
-      society: "",
     });
 
     fetchProviders();
@@ -813,19 +811,6 @@ const handleStatusChange = async (issueId, newStatus) => {
           required
         />
 
-        <input
-          type="text"
-          placeholder="Society Name"
-          value={providerForm.society}
-          onChange={(e) =>
-            setProviderForm({
-              ...providerForm,
-              society: e.target.value,
-            })
-          }
-          required
-        />
-
         <button type="submit">Add Service Provider</button>
       </form>
 
@@ -845,7 +830,6 @@ const handleStatusChange = async (issueId, newStatus) => {
               <p>Category: {provider.serviceCategory}</p>
               <p>Experience: {provider.experience} years</p>
               <p>Description: {provider.description}</p>
-              <p>Society: {provider.society}</p>
               <p>Availability: {provider.availability}</p>
 
               <button
