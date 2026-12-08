@@ -158,24 +158,38 @@ router.post("/login", async (req, res) => {
         message: "Invalid email or password",
       });
     }
-    // RESTORE RESIDENT DETAILS FROM OFFICIAL RECORD
+// VERIFY AND RESTORE RESIDENT DETAILS FROM OFFICIAL RECORD
 if (user.role === "resident") {
   const officialResident = await Resident.findOne({
+    name: user.name,
     email: normalizedEmail,
+    society: user.residence?.apartment,
+    block: user.residence?.block,
+    floor: user.residence?.floor,
+    flatNumber: user.residence?.roomNumber,
   });
 
-  if (officialResident) {
-    user.phone = officialResident.phone || "";
-
-    user.residence = {
-      apartment: officialResident.society,
-      block: officialResident.block,
-      floor: officialResident.floor,
-      roomNumber: officialResident.flatNumber,
-    };
-
+  if (!officialResident) {
+    user.isVerifiedResident = false;
     await user.save();
+
+    return res.status(403).json({
+      success: false,
+      message: "Your resident details could not be verified. Please contact your society admin.",
+    });
   }
+
+  user.isVerifiedResident = true;
+  user.phone = officialResident.phone || "";
+
+  user.residence = {
+    apartment: officialResident.society,
+    block: officialResident.block,
+    floor: officialResident.floor,
+    roomNumber: officialResident.flatNumber,
+  };
+
+  await user.save();
 }
 
     // Check JWT secret

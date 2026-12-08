@@ -259,15 +259,15 @@ function ReportIssue({ view = "report" }) {
       const issueData = new FormData();
 
       // PERSONAL DETAILS
-      issueData.append("name", form.name.trim());
-      issueData.append("email", form.email.trim());
-      issueData.append("phone", form.phone.trim());
+      // issueData.append("name", form.name.trim());
+      //issueData.append("email", form.email.trim());
+      //issueData.append("phone", form.phone.trim());
 
       issueData.append("title", form.title.trim());
       issueData.append("description", form.description.trim());
       issueData.append("category", form.category);
 
-      issueData.append(
+      /* issueData.append(
         "location[apartment]",
         form.apartment.trim()
       );
@@ -285,7 +285,7 @@ function ReportIssue({ view = "report" }) {
       issueData.append(
         "location[roomNumber]",
         form.roomNumber.trim()
-      );
+      );*/
 
       if (selectedImage) {
         issueData.append("image", selectedImage);
@@ -338,8 +338,7 @@ function ReportIssue({ view = "report" }) {
       setLoading(false);
     }
   };
-
-  // UPVOTE
+ // UPVOTE
   const handleUpvote = async (issueId) => {
     if (voting[issueId]) return;
 
@@ -485,7 +484,6 @@ function ReportIssue({ view = "report" }) {
                     value={form.name}
                     onChange={handleChange}
                     placeholder="Enter your full name"
-                    required
                     style={inputStyle}
                   />
                 </label>
@@ -493,12 +491,11 @@ function ReportIssue({ view = "report" }) {
                 <label style={labelStyle}>
                   Email Address
                   <input
-                    type="email"
+                    type="text"
                     name="email"
                     value={form.email}
                     onChange={handleChange}
                     placeholder="Enter your email"
-                    required
                     style={inputStyle}
                   />
                 </label>
@@ -511,9 +508,7 @@ function ReportIssue({ view = "report" }) {
                     value={form.phone}
                     onChange={handleChange}
                     placeholder="Enter your phone number"
-                    pattern="[0-9]{10}"
                     maxLength="10"
-                    required
                     style={inputStyle}
                   />
                 </label>

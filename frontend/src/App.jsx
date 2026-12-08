@@ -422,23 +422,23 @@ function App() {
 // STYLES
 const styles = {
   navbar: {
-    padding: "15px 5%",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    background: "#ffffff",
-    boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
-    flexWrap: "wrap",
-    gap: "15px",
-  },
+  padding: "10px 5%",
+  display: "flex",
+  flexDirection: "column",
+  justifyContent: "center",
+  alignItems: "center",
+  background: "#ffffff",
+  boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+  gap: "12px",
+},
 
   logo: {
-    fontSize: "27px",
-    fontWeight: "900",
-    letterSpacing: "1px",
-    margin: 0,
-    color: "#173858",
-  },
+  fontSize: "42px",
+  fontWeight: "900",
+  letterSpacing: "2px",
+  margin: 0,
+  color: "#173858",
+},
 
   navLinks: {
     display: "flex",

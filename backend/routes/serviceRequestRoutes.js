@@ -128,12 +128,16 @@ router.get("/provider/incoming", verifyToken, async (req, res) => {
       });
     }
 
+    const providerId = String(
+  req.user.providerProfile?._id || req.user.providerProfile
+);
+
     const requests = await ServiceRequest.find({
-      currentProvider: req.user.providerProfile,
+      currentProvider: providerId,
       status: "Waiting for Provider",
       preferredProviders: {
         $elemMatch: {
-          provider: req.user.providerProfile,
+          provider: providerId,
           status: "Pending",
         },
       },
@@ -154,6 +158,7 @@ router.get("/provider/incoming", verifyToken, async (req, res) => {
     });
   }
 });
+
 
 // PROVIDER: Accept or deny a service request
 router.patch("/:requestId/respond", verifyToken, async (req, res) => {
@@ -226,19 +231,33 @@ router.patch("/:requestId/respond", verifyToken, async (req, res) => {
     } 
     // PROVIDER REJECTS
     else {
-      const next = request.preferredProviders.find(
-        (item) => item.priority > current.priority
-      );
+  const next = request.preferredProviders.find(
+    (item) => item.priority > current.priority
+  );
 
-      if (next) {
-        next.status = "Pending";
-        request.currentProvider = next.provider;
-        request.status = "Waiting for Provider";
-      } else {
-        request.currentProvider = null;
-        request.status = "All Providers Declined";
-      }
+  if (next) {
+    next.status = "Pending";
+    request.currentProvider = next.provider;
+    request.status = "Waiting for Provider";
+
+    const nextProviderUser = await User.findOne({
+      providerProfile: next.provider,
+    });
+
+    if (nextProviderUser) {
+      await Notification.create({
+        recipient: nextProviderUser._id,
+        serviceRequest: request._id,
+        message: "You have received a forwarded service request. Please review and respond.",
+        type: "New Request",
+      });
     }
+  } else {
+    request.currentProvider = null;
+    request.status = "All Providers Declined";
+  }
+}
+
 
     // CREATE RESIDENT NOTIFICATION
     if (decision === "Accepted") {

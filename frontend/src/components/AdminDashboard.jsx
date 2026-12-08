@@ -1354,7 +1354,8 @@ const handleStatusChange = async (issueId, newStatus) => {
 </div>
 </>
 )}
-
+        {!showIssuesWithoutRequests && (
+  <>
         <h3 style={{ color: "#173858", marginBottom: "20px" }}>
           {selectedRequestFilter === "all" ? "All Requests" : selectedRequestFilter} ({filteredServiceRequests.length})
         </h3>
@@ -1619,6 +1620,8 @@ const handleStatusChange = async (issueId, newStatus) => {
             );
           })}
         </div>
+          </>
+)}
       </>
     )}
   </section>

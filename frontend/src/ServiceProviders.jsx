@@ -321,12 +321,57 @@ function ServiceProviders() {
                     <p>
                       <strong>Experience:</strong> {provider.experience} years
                     </p>
+<p>
+  <strong>Society:</strong> {provider.society}
+</p>
 
-                    <p>
-                      <strong>Society:</strong> {provider.society}
-                    </p>
+<p>
+  <strong>Phone:</strong> {provider.phone || "Not available"}
+</p>
 
-                    <p>{provider.description}</p>
+<p>
+  <strong>Email:</strong> {provider.email || "Not available"}
+</p>
+
+<p>{provider.description}</p>
+
+
+<div style={{
+  display: "flex",
+  gap: "10px",
+  flexWrap: "wrap",
+  marginTop: "12px"
+}}>
+  <a
+    href={`tel:${provider.phone}`}
+    style={{
+      background: "#16a34a",
+      color: "white",
+      padding: "10px 18px",
+      borderRadius: "7px",
+      textDecoration: "none",
+      display: "inline-block"
+    }}
+  >
+    Call Provider
+  </a>
+
+  <a
+    href={`mailto:${provider.email}`}
+    style={{
+      background: "#287bd1",
+      color: "white",
+      padding: "10px 18px",
+      borderRadius: "7px",
+      textDecoration: "none",
+      display: "inline-block"
+    }}
+  >
+    Email Provider
+  </a>
+</div>
+
+
 
                     <p>
                       <strong>Availability:</strong> {provider.availability}

@@ -131,8 +131,11 @@ if (req.user.role === "admin") {
   for (const issue of issues) {
     if (issue.reportedBy) {
       const officialResident = await Resident.findOne({
-        email: issue.reportedBy.email,
-      });
+  email: issue.reportedBy.email,
+  society: issue.reportedBy.residence?.apartment,
+  block: issue.reportedBy.residence?.block,
+  flatNumber: issue.reportedBy.residence?.roomNumber,
+});
 
       if (officialResident) {
         issue.set(
@@ -141,10 +144,11 @@ if (req.user.role === "admin") {
         );
 
         issue.set("reportedBy.residence", {
-          apartment: officialResident.society,
-          block: officialResident.block,
-          roomNumber: officialResident.flatNumber,
-        });
+  apartment: officialResident.society,
+  block: officialResident.block,
+  floor: officialResident.floor,
+  roomNumber: officialResident.flatNumber,
+});
       }
     }
   }
@@ -302,14 +306,79 @@ router.patch("/:id/status", auth, adminOnly, async (req, res) => {
       });
     }
 
-    const issue = await Issue.findByIdAndUpdate(
-      req.params.id,
-      { status },
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+router.patch("/:id/status", auth, adminOnly, async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    const allowedStatuses = [
+      "Reported",
+      "Verified",
+      "Assigned",
+      "In Progress",
+      "Resolved",
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid status",
+      });
+    }
+
+    const issue = await Issue.findById(req.params.id);
+
+    if (!issue) {
+      return res.status(404).json({
+        success: false,
+        message: "Issue not found",
+      });
+    }
+
+    const previousStatus = issue.status;
+
+    if (previousStatus === status) {
+      return res.status(200).json({
+        success: true,
+        message: "Issue status is already up to date",
+        issue,
+      });
+    }
+
+    issue.status = status;
+    await issue.save();
+
+    if (["Assigned", "In Progress", "Resolved"].includes(status)) {
+      const Notification = require("../models/Notification");
+
+      const messages = {
+        Assigned: "Your reported issue has been assigned to a service provider.",
+        "In Progress": "Work has started on your reported issue.",
+        Resolved: "Your reported issue has been resolved.",
+      };
+
+      await Notification.create({
+        recipient: issue.reportedBy,
+        issue: issue._id,
+        message: messages[status],
+        type: status,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Issue status updated successfully",
+      issue,
+    });
+  } catch (error) {
+    console.error("Update status error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to update issue status",
+    });
+  }
+});
+
 
     if (!issue) {
       return res.status(404).json({
