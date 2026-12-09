@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import api from "./api/axios";
 
-function ProviderDashboard({ providerUser }) {
+function ProviderDashboard({ providerUser, onProfile }) {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -166,6 +166,9 @@ const markAsRead = async (notificationId) => {
       </span>
     )}
   </button>
+  <button onClick={onProfile}>
+  My Profile
+</button>
 
   <button
     onClick={fetchRequests}

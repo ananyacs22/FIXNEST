@@ -61,11 +61,14 @@ const [residentForm, setResidentForm] = useState({
   block: "",
   floor: "",
   flatNumber: "",
+  password: "",
 });
+const [editingResidentId, setEditingResidentId] = useState(null);
 // SERVICE PROVIDER MANAGEMENT
 const [providers, setProviders] = useState([]);
 const [providerLoading, setProviderLoading] = useState(false);
 const [providerError, setProviderError] = useState("");
+const [editingProviderId, setEditingProviderId] = useState(null);
 
 const [providerForm, setProviderForm] = useState({
   name: "",
@@ -74,6 +77,8 @@ const [providerForm, setProviderForm] = useState({
   serviceCategory: "",
   experience: "",
   description: "",
+  availability: "Available",
+  password: "",
 });
 
   // FETCH ISSUES
@@ -146,20 +151,22 @@ const fetchServiceRequests = async () => {
   } finally {
     setServiceRequestLoading(false);
   }
-};
-const handleProviderSubmit = async (e) => {
+};const handleProviderSubmit = async (e) => {
   e.preventDefault();
 
   try {
     setProviderError("");
 
-    const response = await api.post("/admin/providers", {
+    const data = {
       ...providerForm,
       experience: Number(providerForm.experience),
-    });
+    };
 
-    const temporaryPassword =
-      response.data.providerUser?.temporaryPassword;
+    if (editingProviderId) {
+      await api.put(`/admin/providers/${editingProviderId}`, data);
+    } else {
+      await api.post("/admin/providers", data);
+    }
 
     setProviderForm({
       name: "",
@@ -168,22 +175,38 @@ const handleProviderSubmit = async (e) => {
       serviceCategory: "",
       experience: "",
       description: "",
+      availability: "Available",
+      password: "",
     });
 
-    fetchProviders();
+    setEditingProviderId(null);
 
-    if (temporaryPassword) {
-      alert(
-        `Service provider added successfully!\n\nEmail: ${providerForm.email}\nTemporary Password: ${temporaryPassword}\n\nPlease save these login credentials.`
-      );
-    } else {
-      alert("Provider added, but temporary password was not returned by the server.");
-    }
+    await fetchProviders();
+
+    alert(
+      editingProviderId
+        ? "Provider updated successfully!"
+        : "Provider added successfully!"
+    );
   } catch (err) {
     setProviderError(
-      err.response?.data?.message || "Failed to add service provider"
+      err.response?.data?.message || "Failed to save service provider"
     );
   }
+};
+const handleProviderEdit = (provider) => {
+  setEditingProviderId(provider._id);
+
+  setProviderForm({
+    name: provider.name || "",
+    email: provider.email || "",
+    phone: provider.phone || "",
+    serviceCategory: provider.serviceCategory || "",
+    experience: provider.experience ?? "",
+    description: provider.description || "",
+    availability: provider.availability || "Available",
+    password: "",
+  });
 };
 const handleDeleteProvider = async (id) => {
   const confirmDelete = window.confirm(
@@ -208,24 +231,55 @@ const handleResidentSubmit = async (e) => {
   try {
     setResidentError("");
 
-    await api.post("/admin/residents", residentForm);
-setResidentForm({
-  name: "",
-  email: "",
-  phone: "",
-  society: "",
-  block: "",
-  floor: "",
-  flatNumber: "",
-});
+    if (editingResidentId) {
+      await api.put(
+        `/admin/residents/${editingResidentId}`,
+        residentForm
+      );
+    } else {
+      await api.post("/admin/residents", residentForm);
+    }
+
+    setResidentForm({
+      name: "",
+      email: "",
+      phone: "",
+      society: "",
+      block: "",
+      floor: "",
+      flatNumber: "",
+      password: "",
+    });
+
+    setEditingResidentId(null);
 
     await fetchResidents();
-    alert("Resident added successfully!");
+
+    alert(
+      editingResidentId
+        ? "Resident updated successfully!"
+        : "Resident added successfully!"
+    );
   } catch (error) {
     setResidentError(
-      error.response?.data?.message || "Failed to add resident."
+      error.response?.data?.message || "Failed to save resident."
     );
   }
+};
+
+const handleResidentEdit = (resident) => {
+  setEditingResidentId(resident._id);
+
+  setResidentForm({
+    name: resident.name || "",
+    email: resident.email || "",
+    phone: resident.phone || "",
+    society: resident.society || "",
+    block: resident.block || "",
+    floor: resident.floor ?? "",
+    flatNumber: resident.flatNumber || "",
+    password: "",
+  });
 };
 const handleDeleteResident = async (residentId) => {
   const confirmDelete = window.confirm(
@@ -585,13 +639,24 @@ const handleStatusChange = async (issueId, newStatus) => {
   ["block", "Block"],
   ["floor", "Floor Number"],
   ["flatNumber", "Flat Number"],
+  ["password", "Password"],
 ].map(([field, placeholder]) => (
       <input
         key={field}
-        type={field === "email" ? "email" : "text"}
+        type={
+  field === "email"
+    ? "email"
+    : field === "password"
+    ? "password"
+    : "text"
+}
         placeholder={placeholder}
         value={residentForm[field]}
-        required={field !== "phone"}
+       required={
+  field !== "phone" &&
+  (field !== "password" || !editingResidentId)
+}
+minLength={field === "password" ? 8 : undefined}
         onChange={(e) =>
           setResidentForm({
             ...residentForm,
@@ -621,8 +686,28 @@ const handleStatusChange = async (issueId, newStatus) => {
         cursor: "pointer",
       }}
     >
-      + Add Resident
+     {editingResidentId ? "Update Resident" : "+ Add Resident"}
     </button>
+    {editingResidentId && (
+  <button
+    type="button"
+    onClick={() => {
+      setEditingResidentId(null);
+      setResidentForm({
+        name: "",
+        email: "",
+        phone: "",
+        society: "",
+        block: "",
+        floor: "",
+        flatNumber: "",
+        password: "",
+      });
+    }}
+  >
+    Cancel Edit
+  </button>
+)}
   </form>
 </section>
 
@@ -702,7 +787,21 @@ const handleStatusChange = async (issueId, newStatus) => {
               {resident.society} · Block {resident.block} · Floor {resident.floor} · Flat {resident.flatNumber}
             </p>
           </div>
-
+          <button
+  type="button"
+  onClick={() => handleResidentEdit(resident)}
+  style={{
+    marginRight: "8px",
+    padding: "8px 14px",
+    backgroundColor: "#287bd1",
+    color: "white",
+    border: "none",
+    borderRadius: "6px",
+    cursor: "pointer",
+  }}
+>
+  Edit
+</button>
           <button
             type="button"
             onClick={() => handleDeleteResident(resident._id)}
@@ -755,6 +854,19 @@ const handleStatusChange = async (issueId, newStatus) => {
           }
           required
         />
+        <input
+  type="password"
+  placeholder="Password (minimum 8 characters)"
+  value={providerForm.password}
+  onChange={(e) =>
+    setProviderForm({
+      ...providerForm,
+      password: e.target.value,
+    })
+  }
+  minLength={8}
+required={!editingProviderId}
+/>
 
         <input
           type="tel"
@@ -784,6 +896,20 @@ const handleStatusChange = async (issueId, newStatus) => {
           <option value="Painting">Painting</option>
           <option value="Other">Other</option>
         </select>
+        {/* NEW: Availability */}
+        <select
+  value={providerForm.availability}
+  onChange={(e) =>
+    setProviderForm({
+      ...providerForm,
+      availability: e.target.value,
+    })
+  }
+>
+  <option value="Available">Available</option>
+  <option value="Busy">Busy</option>
+  <option value="Unavailable">Unavailable</option>
+</select>
 
         <input
           type="number"
@@ -811,7 +937,32 @@ const handleStatusChange = async (issueId, newStatus) => {
           required
         />
 
-        <button type="submit">Add Service Provider</button>
+        <button type="submit">
+  {editingProviderId
+    ? "Update Service Provider"
+    : "Add Service Provider"}
+</button>
+
+{editingProviderId && (
+  <button
+    type="button"
+    onClick={() => {
+      setEditingProviderId(null);
+      setProviderForm({
+        name: "",
+        email: "",
+        phone: "",
+        serviceCategory: "",
+        experience: "",
+        description: "",
+        availability: "Available",
+        password: "",
+      });
+    }}
+  >
+    Cancel Edit
+  </button>
+)}
       </form>
 
       <h3>Service Provider List</h3>
@@ -836,6 +987,12 @@ const handleStatusChange = async (issueId, newStatus) => {
                 type="button"
                 onClick={() => handleDeleteProvider(provider._id)}
               >
+                <button
+  type="button"
+  onClick={() => handleProviderEdit(provider)}
+>
+  Edit Provider
+</button>
                 Delete Provider
               </button>
             </div>

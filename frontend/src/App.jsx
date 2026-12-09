@@ -9,6 +9,7 @@ import ProviderDashboard from "./ProviderDashboard";
 import ProviderLogin from "./ProviderLogin";
 import MyReports from "./MyReports";
 import NotificationBell from "./NotificationBell";
+import ProviderProfile from "./ProviderProfile";
 
 // HOME PAGE
 function HomePage({ onResidentLogin, onAdminLogin, onProviderLogin }) {
@@ -413,8 +414,17 @@ function App() {
 
       {/* PROVIDER DASHBOARD */}
       {page === "providerDashboard" && (
-        <ProviderDashboard providerUser={providerUser} />
-      )}
+  <ProviderDashboard
+    providerUser={providerUser}
+    onProfile={() => setPage("providerProfile")}
+  />
+)}
+
+{page === "providerProfile" && providerUser && (
+  <ProviderProfile
+    onDashboard={() => setPage("providerDashboard")}
+  />
+)}
     </div>
   );
 }
