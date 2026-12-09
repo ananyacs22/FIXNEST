@@ -759,66 +759,37 @@ minLength={field === "password" ? 8 : undefined}
     </p>
   ) : (
     <div style={{ display: "grid", gap: "12px", marginTop: "20px" }}>
-      {residents.map((resident) => (
-        <div
-          key={resident._id}
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "12px",
-            padding: "15px",
-            background: "#F4F8FC",
-            border: "1px solid #E3EDF7",
-            borderRadius: "10px",
-          }}
-        >
-          <div>
-            <strong style={{ color: "#173858" }}>
-              {resident.name}
-            </strong>
+      
+{residents.map((resident) => (
+  <div key={resident._id} className="resident-card">
+    <div className="resident-details">
+      <strong>{resident.name}</strong>
+      <p>{resident.email}</p>
+      <p className="resident-address">
+        {resident.society} · Block {resident.block} · Floor {resident.floor} · Flat {resident.flatNumber}
+      </p>
+    </div>
 
-            <p style={{ margin: "5px 0", color: "#587087" }}>
-              {resident.email}
-            </p>
+    <div className="resident-actions">
+      <button
+        type="button"
+        className="resident-edit"
+        onClick={() => handleResidentEdit(resident)}
+      >
+        Edit
+      </button>
 
-            <p style={{ margin: 0, color: "#587087", fontSize: "13px" }}>
-              {resident.society} · Block {resident.block} · Floor {resident.floor} · Flat {resident.flatNumber}
-            </p>
-          </div>
-          <button
-  type="button"
-  onClick={() => handleResidentEdit(resident)}
-  style={{
-    marginRight: "8px",
-    padding: "8px 14px",
-    backgroundColor: "#287bd1",
-    color: "white",
-    border: "none",
-    borderRadius: "6px",
-    cursor: "pointer",
-  }}
->
-  Edit
-</button>
-          <button
-            type="button"
-            onClick={() => handleDeleteResident(resident._id)}
-            style={{
-              background: "#FDECEC",
-              color: "#C0392B",
-              border: "1px solid #F3CACA",
-              padding: "9px 14px",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontWeight: "600",
-            }}
-          >
-            Remove
-          </button>
-        </div>
-      ))}
+      <button
+        type="button"
+        className="resident-remove"
+        onClick={() => handleDeleteResident(resident._id)}
+      >
+        Remove
+      </button>
+    </div>
+  </div>
+))}
+
     </div>
   )}
 </section>
@@ -834,136 +805,138 @@ minLength={field === "password" ? 8 : undefined}
         <p className="error-message">{providerError}</p>
       )}
 
-      <form onSubmit={handleProviderSubmit}>
-        <input
-          type="text"
-          placeholder="Provider Name"
-          value={providerForm.name}
-          onChange={(e) =>
-            setProviderForm({ ...providerForm, name: e.target.value })
-          }
-          required
-        />
+<form onSubmit={handleProviderSubmit} className="provider-form">
+  <input
+    type="text"
+    placeholder="Provider Name"
+    value={providerForm.name}
+    onChange={(e) =>
+      setProviderForm({ ...providerForm, name: e.target.value })
+    }
+    required
+  />
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={providerForm.email}
-          onChange={(e) =>
-            setProviderForm({ ...providerForm, email: e.target.value })
-          }
-          required
-        />
-        <input
-  type="password"
-  placeholder="Password (minimum 8 characters)"
-  value={providerForm.password}
-  onChange={(e) =>
-    setProviderForm({
-      ...providerForm,
-      password: e.target.value,
-    })
-  }
-  minLength={8}
-required={!editingProviderId}
-/>
+  <input
+    type="email"
+    placeholder="Email Address"
+    value={providerForm.email}
+    onChange={(e) =>
+      setProviderForm({ ...providerForm, email: e.target.value })
+    }
+    required
+  />
 
-        <input
-          type="tel"
-          placeholder="Phone Number"
-          value={providerForm.phone}
-          onChange={(e) =>
-            setProviderForm({ ...providerForm, phone: e.target.value })
-          }
-          required
-        />
+  <input
+    type="password"
+    placeholder="Password (minimum 8 characters)"
+    value={providerForm.password}
+    onChange={(e) =>
+      setProviderForm({ ...providerForm, password: e.target.value })
+    }
+    minLength={8}
+    required={!editingProviderId}
+  />
 
-        <select
-          value={providerForm.serviceCategory}
-          onChange={(e) =>
-            setProviderForm({
-              ...providerForm,
-              serviceCategory: e.target.value,
-            })
-          }
-          required
-        >
-          <option value="">Select Service Category</option>
-          <option value="Plumbing">Plumbing</option>
-          <option value="Electrical">Electrical</option>
-          <option value="Cleaning">Cleaning</option>
-          <option value="Carpentry">Carpentry</option>
-          <option value="Painting">Painting</option>
-          <option value="Other">Other</option>
-        </select>
-        {/* NEW: Availability */}
-        <select
-  value={providerForm.availability}
-  onChange={(e) =>
-    setProviderForm({
-      ...providerForm,
-      availability: e.target.value,
-    })
-  }
->
-  <option value="Available">Available</option>
-  <option value="Busy">Busy</option>
-  <option value="Unavailable">Unavailable</option>
-</select>
+  <input
+    type="tel"
+    placeholder="Phone Number"
+    value={providerForm.phone}
+    onChange={(e) =>
+      setProviderForm({ ...providerForm, phone: e.target.value })
+    }
+    required
+  />
 
-        <input
-          type="number"
-          min="0"
-          placeholder="Years of Experience"
-          value={providerForm.experience}
-          onChange={(e) =>
-            setProviderForm({
-              ...providerForm,
-              experience: e.target.value,
-            })
-          }
-          required
-        />
-
-        <textarea
-          placeholder="Provider Description"
-          value={providerForm.description}
-          onChange={(e) =>
-            setProviderForm({
-              ...providerForm,
-              description: e.target.value,
-            })
-          }
-          required
-        />
-
-        <button type="submit">
-  {editingProviderId
-    ? "Update Service Provider"
-    : "Add Service Provider"}
-</button>
-
-{editingProviderId && (
-  <button
-    type="button"
-    onClick={() => {
-      setEditingProviderId(null);
+  <select
+    value={providerForm.serviceCategory}
+    onChange={(e) =>
       setProviderForm({
-        name: "",
-        email: "",
-        phone: "",
-        serviceCategory: "",
-        experience: "",
-        description: "",
-        availability: "Available",
-        password: "",
-      });
-    }}
+        ...providerForm,
+        serviceCategory: e.target.value,
+      })
+    }
+    required
   >
-    Cancel Edit
-  </button>
-)}
-      </form>
+    <option value="">Select Service Category</option>
+    <option value="Plumbing">Plumbing</option>
+    <option value="Electrical">Electrical</option>
+    <option value="Cleaning">Cleaning</option>
+    <option value="Carpentry">Carpentry</option>
+    <option value="Painting">Painting</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <select
+    value={providerForm.availability}
+    onChange={(e) =>
+      setProviderForm({
+        ...providerForm,
+        availability: e.target.value,
+      })
+    }
+  >
+    <option value="Available">Available</option>
+    <option value="Busy">Busy</option>
+    <option value="Unavailable">Unavailable</option>
+  </select>
+
+  <input
+    type="number"
+    min="0"
+    placeholder="Years of Experience"
+    value={providerForm.experience}
+    onChange={(e) =>
+      setProviderForm({
+        ...providerForm,
+        experience: e.target.value,
+      })
+    }
+    required
+  />
+
+  <textarea
+    placeholder="Provider Description"
+    value={providerForm.description}
+    onChange={(e) =>
+      setProviderForm({
+        ...providerForm,
+        description: e.target.value,
+      })
+    }
+    required
+  />
+
+  <div className="provider-form-actions">
+    <button type="submit" className="provider-submit">
+      {editingProviderId
+        ? "Update Service Provider"
+        : "+ Add Service Provider"}
+    </button>
+
+    {editingProviderId && (
+      <button
+        type="button"
+        className="provider-cancel"
+        onClick={() => {
+          setEditingProviderId(null);
+          setProviderForm({
+            name: "",
+            email: "",
+            phone: "",
+            serviceCategory: "",
+            experience: "",
+            description: "",
+            availability: "Available",
+            password: "",
+          });
+        }}
+      >
+        Cancel Edit
+      </button>
+    )}
+  </div>
+</form>
+
 
       <h3>Service Provider List</h3>
 
@@ -973,30 +946,39 @@ required={!editingProviderId}
         <p>No service providers added yet.</p>
       ) : (
         <div>
-          {providers.map((provider) => (
-            <div key={provider._id} className="provider-card">
-              <h3>{provider.name}</h3>
-              <p>Email: {provider.email}</p>
-              <p>Phone: {provider.phone}</p>
-              <p>Category: {provider.serviceCategory}</p>
-              <p>Experience: {provider.experience} years</p>
-              <p>Description: {provider.description}</p>
-              <p>Availability: {provider.availability}</p>
+          
+{providers.map((provider) => (
+  <div key={provider._id} className="provider-card">
+    <div className="provider-info">
+      <h3>{provider.name}</h3>
+      <p><strong>Email:</strong> {provider.email}</p>
+      <p><strong>Phone:</strong> {provider.phone}</p>
+      <p><strong>Category:</strong> {provider.serviceCategory}</p>
+      <p><strong>Experience:</strong> {provider.experience} years</p>
+      <p><strong>Description:</strong> {provider.description}</p>
+      <p><strong>Availability:</strong> {provider.availability}</p>
+    </div>
 
-              <button
-                type="button"
-                onClick={() => handleDeleteProvider(provider._id)}
-              >
-                <button
-  type="button"
-  onClick={() => handleProviderEdit(provider)}
->
-  Edit Provider
-</button>
-                Delete Provider
-              </button>
-            </div>
-          ))}
+    <div className="provider-actions">
+      <button
+        type="button"
+        className="provider-edit"
+        onClick={() => handleProviderEdit(provider)}
+      >
+        Edit Provider
+      </button>
+
+      <button
+        type="button"
+        className="provider-delete"
+        onClick={() => handleDeleteProvider(provider._id)}
+      >
+        Delete Provider
+      </button>
+    </div>
+  </div>
+))}
+
         </div>
       )}
     </div>
@@ -1343,16 +1325,14 @@ required={!editingProviderId}
     )}
 
     {serviceRequestLoading ? (
-      <p>Loading service requests...</p>
-    ) : serviceRequests.length === 0 ? (
-      <div style={{ textAlign: "center", padding: "35px" }}>
-        <h3>No service requests found</h3>
-        <p style={{ color: "#587087" }}>
-          Resident service requests will appear here.
-        </p>
-      </div>
-    ) : (
-      <>
+  <p>Loading service requests...</p>
+) : (
+  <>
+    {serviceRequests.length === 0 && (
+      <p style={{ textAlign: "center", color: "#587087" }}>
+        No service requests found yet.
+      </p>
+    )}
         {/* SERVICE REQUEST SUMMARY */}
 <div style={{
   display: "grid",
