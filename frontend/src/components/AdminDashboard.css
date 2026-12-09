@@ -338,3 +338,8 @@
     width: 100%;
   }
 }
+/* SPACE BETWEEN PROVIDER EDIT AND DELETE BUTTONS */
+
+.provider-actions {
+  gap: 18px;
+}
