@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from "react";
-import api from "./api";
-
+import api from "./api/axios";
 function ProviderProfile({ onDashboard }) {
   const [profile, setProfile] = useState(null);
   const [phone, setPhone] = useState("");
