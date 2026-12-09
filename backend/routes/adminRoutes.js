@@ -3,6 +3,7 @@ const Resident = require("../models/Resident");
 const ServiceProvider = require("../models/ServiceProvider");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
+const { encryptPassword, decryptPassword } = require("../utils/passwordEncryption");
 const {
   verifyToken,
   verifyAdmin
@@ -91,6 +92,7 @@ router.post(
           name: resident.name,
           email: normalizedEmail,
           password: hashedPassword,
+          passwordEncrypted: encryptPassword(password),
           role: "resident",
           isVerifiedResident: true,
           phone: resident.phone,
@@ -206,9 +208,10 @@ router.put("/residents/:id", verifyToken, verifyAdmin, async (req, res) => {
         roomNumber: flatNumber,
       };
 
-      if (password) {
-        user.password = await bcrypt.hash(password, 10);
-      }
+     if (password) {
+  user.password = await bcrypt.hash(password, 10);
+  user.passwordEncrypted = encryptPassword(password);
+}
 
       await user.save();
     }
@@ -227,14 +230,37 @@ router.put("/residents/:id", verifyToken, verifyAdmin, async (req, res) => {
   }
 });
 // GET ALL OFFICIAL RESIDENTS
+
 router.get("/residents", verifyToken, verifyAdmin, async (req, res) => {
   try {
     const residents = await Resident.find().sort({ createdAt: -1 });
 
+    const emails = residents.map((resident) => resident.email);
+
+    const users = await User.find({
+      email: { $in: emails },
+      role: "resident",
+    }).select("+passwordEncrypted email");
+
+    const userMap = new Map(
+      users.map((user) => [user.email, user])
+    );
+
+    const residentsWithPasswords = residents.map((resident) => {
+      const user = userMap.get(resident.email);
+
+      return {
+        ...resident.toObject(),
+        loginPassword: user?.passwordEncrypted
+          ? decryptPassword(user.passwordEncrypted)
+          : "Not set",
+      };
+    });
+
     return res.status(200).json({
       success: true,
-      count: residents.length,
-      residents,
+      count: residentsWithPasswords.length,
+      residents: residentsWithPasswords,
     });
   } catch (error) {
     console.error("Fetch residents error:", error);
@@ -245,6 +271,7 @@ router.get("/residents", verifyToken, verifyAdmin, async (req, res) => {
     });
   }
 });
+
 // DELETE RESIDENT FROM OFFICIAL LIST
 router.delete("/residents/:id", verifyToken, verifyAdmin, async (req, res) => {
   try {
@@ -439,6 +466,7 @@ router.post("/providers", verifyToken, verifyAdmin, async (req, res) => {
       name: name.trim(),
       email: normalizedEmail,
       password: hashedPassword,
+      passwordEncrypted: encryptPassword(password),
       role: "provider",
       providerProfile: provider._id,
     });
@@ -470,16 +498,42 @@ router.post("/providers", verifyToken, verifyAdmin, async (req, res) => {
 });
 
 // GET ALL SERVICE PROVIDERS
+
 router.get("/providers", verifyToken, verifyAdmin, async (req, res) => {
   try {
     const providers = await ServiceProvider.find().sort({
       createdAt: -1,
     });
 
+    const providerIds = providers.map((provider) => provider._id);
+
+    const users = await User.find({
+      providerProfile: { $in: providerIds },
+      role: "provider",
+    }).select("+passwordEncrypted email providerProfile");
+
+    const userMap = new Map(
+      users.map((user) => [
+        user.providerProfile.toString(),
+        user,
+      ])
+    );
+
+    const providersWithPasswords = providers.map((provider) => {
+      const user = userMap.get(provider._id.toString());
+
+      return {
+        ...provider.toObject(),
+        loginPassword: user?.passwordEncrypted
+          ? decryptPassword(user.passwordEncrypted)
+          : "Not set",
+      };
+    });
+
     return res.status(200).json({
       success: true,
-      count: providers.length,
-      providers,
+      count: providersWithPasswords.length,
+      providers: providersWithPasswords,
     });
   } catch (error) {
     console.error("Fetch providers error:", error);
@@ -490,6 +544,7 @@ router.get("/providers", verifyToken, verifyAdmin, async (req, res) => {
     });
   }
 });
+
 
 // UPDATE SERVICE PROVIDER
 router.put("/providers/:id", verifyToken, verifyAdmin, async (req, res) => {
@@ -570,10 +625,10 @@ router.put("/providers/:id", verifyToken, verifyAdmin, async (req, res) => {
       user.name = provider.name;
       user.email = provider.email;
 
-      if (password) {
-        user.password = await bcrypt.hash(password, 10);
-      }
-
+     if (password) {
+  user.password = await bcrypt.hash(password, 10);
+  user.passwordEncrypted = encryptPassword(password);
+}
       await user.save();
     }
 

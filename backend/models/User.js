@@ -20,7 +20,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-
+    passwordEncrypted: {
+  type: String,
+  select: false,
+},
     role: {
       type: String,
       enum: ["resident", "provider", "admin"],
