@@ -39,10 +39,6 @@ const serviceProviderSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    society: {
-      type: String,
-      required: true,
-    },
     availability: {
       type: String,
       enum: ["Available", "Busy", "Unavailable"],

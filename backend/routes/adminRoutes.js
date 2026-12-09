@@ -138,12 +138,11 @@ router.post("/providers", verifyToken, verifyAdmin, async (req, res) => {
       serviceCategory,
       experience,
       description,
-      society,
     } = req.body;
 
     if (
       !name || !email || !phone || !serviceCategory ||
-      experience === undefined || !description || !society
+      experience === undefined || !description
     ) {
       return res.status(400).json({
         success: false,
@@ -174,7 +173,6 @@ router.post("/providers", verifyToken, verifyAdmin, async (req, res) => {
       serviceCategory,
       experience,
       description: description.trim(),
-      society: society.trim(),
       isApproved: true,
     });
 
@@ -242,7 +240,6 @@ router.put("/providers/:id", verifyToken, verifyAdmin, async (req, res) => {
       "serviceCategory",
       "experience",
       "description",
-      "society",
       "availability",
     ];
 
