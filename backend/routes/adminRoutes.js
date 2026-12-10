@@ -395,7 +395,6 @@ router.put("/providers/:id", verifyToken, verifyAdmin, async (req, res) => {
       serviceCategory,
       experience,
       description,
-      availability,
       password,
     } = req.body;
 

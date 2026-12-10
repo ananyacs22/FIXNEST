@@ -3,39 +3,17 @@ import { useState } from "react";
 import api from "./api/axios";
 
 function Auth({ onAuthSuccess }) {
-  const [isLogin, setIsLogin] = useState(true);
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [society, setSociety] = useState("");
-  const [block, setBlock] = useState("");
-  const [floor, setFloor] = useState("");
-  const [flatNumber, setFlatNumber] = useState("");
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
-    setMessage("");
 
     try {
-      if (!isLogin) {
-        await api.post("/auth/register", {
-  name,
-  email,
-  password,
-  society,
-  block,
-  floor: Number(floor),
-  flatNumber,
-});
-
-        setMessage("Registration successful! Logging you in...");
-      }
-
       const response = await api.post("/auth/login", {
         email,
         password,
@@ -43,16 +21,15 @@ function Auth({ onAuthSuccess }) {
 
       const { token, user } = response.data;
 
-// Allow only residents
-if (user.role !== "resident") {
-  setError("Access denied. Resident account required.");
-  return;
-}
+      if (user.role !== "resident") {
+        setError("Access denied. Resident account required.");
+        return;
+      }
 
-localStorage.setItem("fixnestToken", token);
-localStorage.setItem("fixnestUser", JSON.stringify(user));
+      localStorage.setItem("fixnestToken", token);
+      localStorage.setItem("fixnestUser", JSON.stringify(user));
 
-onAuthSuccess(user);
+      onAuthSuccess(user);
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -86,69 +63,14 @@ onAuthSuccess(user);
         </h1>
 
         <h2 style={{ textAlign: "center" }}>
-          {isLogin ? "Welcome Back!" : "Create Account"}
+          Welcome Back!
         </h2>
 
         <p style={{ color: "#9fb0c5", textAlign: "center" }}>
-          {isLogin
-            ? "Login to your resident account"
-            : "Join your community today"}
+          Login to your resident account
         </p>
 
         <form onSubmit={handleSubmit}>
-          {!isLogin && (
-            <input
-              type="text"
-              placeholder="Full Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              style={inputStyle}
-            />
-          )}
-
-          {!isLogin && (
-            <>
-              <input
-                type="text"
-                placeholder="Society Name"
-                value={society}
-                onChange={(e) => setSociety(e.target.value)}
-                required
-                style={inputStyle}
-              />
-
-              <input
-                type="text"
-                placeholder="Block"
-                value={block}
-                onChange={(e) => setBlock(e.target.value)}
-                required
-                style={inputStyle}
-              />
-
-              <input
-                type="number"
-                placeholder="Floor Number"
-                value={floor}
-                onChange={(e) => setFloor(e.target.value)}
-                min="0"
-                step="1"
-                required
-                style={inputStyle}
-              />
-
-              <input
-                type="text"
-                placeholder="Flat Number"
-                value={flatNumber}
-                onChange={(e) => setFlatNumber(e.target.value)}
-                required
-                style={inputStyle}
-              />
-            </>
-          )}
-
           <input
             type="email"
             placeholder="Email Address"
@@ -160,17 +82,12 @@ onAuthSuccess(user);
 
           <input
             type="password"
-            placeholder="Password (minimum 8 characters)"
+            placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            minLength={8}
             required
             style={inputStyle}
           />
-
-          {message && (
-            <p style={{ color: "#35e58a" }}>{message}</p>
-          )}
 
           {error && (
             <p style={{ color: "#ff8585" }}>{error}</p>
@@ -191,46 +108,9 @@ onAuthSuccess(user);
               cursor: "pointer"
             }}
           >
-            {loading
-              ? "Please wait..."
-              : isLogin ? "Login" : "Register"}
+            {loading ? "Please wait..." : "Login"}
           </button>
         </form>
-
-        <p style={{
-          textAlign: "center",
-          marginTop: "22px",
-          color: "#cbd5e1"
-        }}>
-          {isLogin
-            ? "Don't have an account?"
-            : "Already have an account?"}
-
-          <button
-            type="button"
-            onClick={() => {
-              setIsLogin(!isLogin);
-              setError("");
-              setMessage("");
-              setName("");
-              setEmail("");
-              setPassword("");
-              setSociety("");
-              setBlock("");
-              setFloor("");
-              setFlatNumber("");
-            }}
-            style={{
-              background: "none",
-              border: "none",
-              color: "#00d4ff",
-              cursor: "pointer",
-              marginLeft: "5px"
-            }}
-          >
-            {isLogin ? "Register" : "Login"}
-          </button>
-        </p>
       </div>
     </div>
   );

@@ -6,33 +6,50 @@ function ProviderDashboard({ providerUser, onProfile }) {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
   const [notifications, setNotifications] = useState([]);
-const [showNotifications, setShowNotifications] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
 
-const unreadCount = notifications.filter(
-  (notification) => !notification.isRead
-).length;
+  const [availability, setAvailability] = useState("Available");
+  const [updatingAvailability, setUpdatingAvailability] = useState(false);
+  const [availabilityMessage, setAvailabilityMessage] = useState("");
+  const [availabilityError, setAvailabilityError] = useState("");
 
-const fetchNotifications = async () => {
-  try {
-    const response = await api.get("/service-requests/notifications");
-    setNotifications(response.data.notifications || []);
-  } catch (err) {
-    console.error("Failed to fetch notifications:", err);
-  }
-};
+  const unreadCount = notifications.filter(
+    (notification) => !notification.isRead
+  ).length;
 
-const markAsRead = async (notificationId) => {
-  try {
-    await api.patch(
-      `/service-requests/notifications/${notificationId}/read`
-    );
+  const fetchProviderProfile = async () => {
+    try {
+      const response = await api.get("/providers/me");
+      setAvailability(response.data.provider.availability);
+    } catch (err) {
+      setAvailabilityError(
+        err.response?.data?.message || "Failed to load availability."
+      );
+    }
+  };
 
-    fetchNotifications();
-  } catch (err) {
-    console.error("Failed to mark notification as read:", err);
-  }
-};
+  const fetchNotifications = async () => {
+    try {
+      const response = await api.get("/service-requests/notifications");
+      setNotifications(response.data.notifications || []);
+    } catch (err) {
+      console.error("Failed to fetch notifications:", err);
+    }
+  };
+
+  const markAsRead = async (notificationId) => {
+    try {
+      await api.patch(
+        `/service-requests/notifications/${notificationId}/read`
+      );
+
+      fetchNotifications();
+    } catch (err) {
+      console.error("Failed to mark notification as read:", err);
+    }
+  };
 
   const fetchRequests = async () => {
     try {
@@ -49,9 +66,35 @@ const markAsRead = async (notificationId) => {
   };
 
   useEffect(() => {
-  fetchRequests();
-  fetchNotifications();
-}, []); 
+    fetchRequests();
+    fetchNotifications();
+    fetchProviderProfile();
+  }, []);
+
+  const handleAvailabilityChange = async (newAvailability) => {
+    if (newAvailability === availability || updatingAvailability) {
+      return;
+    }
+
+    setUpdatingAvailability(true);
+    setAvailabilityMessage("");
+    setAvailabilityError("");
+
+    try {
+      const response = await api.patch("/providers/availability", {
+        availability: newAvailability,
+      });
+
+      setAvailability(response.data.availability);
+      setAvailabilityMessage("Availability updated successfully.");
+    } catch (err) {
+      setAvailabilityError(
+        err.response?.data?.message || "Failed to update availability."
+      );
+    } finally {
+      setUpdatingAvailability(false);
+    }
+  };
 
   const handleResponse = async (requestId, decision) => {
     try {
@@ -82,6 +125,12 @@ const markAsRead = async (notificationId) => {
     cursor: "pointer",
   };
 
+  const availabilityOptions = [
+    { value: "Available", color: "#16865D" },
+    { value: "Busy", color: "#D97706" },
+    { value: "Unavailable", color: "#DC2626" },
+  ];
+
   return (
     <div
       style={{
@@ -100,7 +149,7 @@ const markAsRead = async (notificationId) => {
           alignItems: "center",
           flexWrap: "wrap",
           gap: "20px",
-          marginBottom: "35px",
+          marginBottom: "25px",
           background: "#FFFFFF",
           padding: "25px",
           borderRadius: "15px",
@@ -130,54 +179,124 @@ const markAsRead = async (notificationId) => {
         </div>
 
         <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-  <button
-    onClick={() => {
-      setShowNotifications(!showNotifications);
-      fetchNotifications();
-    }}
-    style={{
-      ...buttonStyle,
-      background: "#FFFFFF",
-      color: "#173858",
-      border: "1px solid #DCE8F5",
-      position: "relative",
-      fontSize: "20px",
-    }}
-  >
-    🔔
-    {unreadCount > 0 && (
-      <span
+          <button
+            onClick={() => {
+              setShowNotifications(!showNotifications);
+              fetchNotifications();
+            }}
+            style={{
+              ...buttonStyle,
+              background: "#FFFFFF",
+              color: "#173858",
+              border: "1px solid #DCE8F5",
+              position: "relative",
+              fontSize: "20px",
+            }}
+          >
+            🔔
+            {unreadCount > 0 && (
+              <span
+                style={{
+                  position: "absolute",
+                  top: "-8px",
+                  right: "-8px",
+                  background: "#DC2626",
+                  color: "white",
+                  borderRadius: "50%",
+                  minWidth: "20px",
+                  height: "20px",
+                  fontSize: "11px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {unreadCount}
+              </span>
+            )}
+          </button>
+
+          <button onClick={onProfile} style={buttonStyle}>
+            My Profile
+          </button>
+
+          <button
+            onClick={fetchRequests}
+            style={{ ...buttonStyle, background: "#287bd1" }}
+          >
+            ↻ Refresh
+          </button>
+        </div>
+      </header>
+
+      <section
         style={{
-          position: "absolute",
-          top: "-8px",
-          right: "-8px",
-          background: "#DC2626",
-          color: "white",
-          borderRadius: "50%",
-          minWidth: "20px",
-          height: "20px",
-          fontSize: "11px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
+          background: "#FFFFFF",
+          padding: "25px",
+          borderRadius: "15px",
+          border: "1px solid #DCE8F5",
+          boxShadow: "0 5px 20px rgba(23,56,88,0.04)",
+          marginBottom: "25px",
         }}
       >
-        {unreadCount}
-      </span>
-    )}
-  </button>
-  <button onClick={onProfile}>
-  My Profile
-</button>
+        <h2 style={{ marginTop: 0 }}>Manage Your Availability</h2>
 
-  <button
-    onClick={fetchRequests}
-    style={{ ...buttonStyle, background: "#287bd1" }}
-  >
-    ↻ Refresh
-  </button>
-</div>
-            </header>
+        <p style={{ color: "#587087" }}>
+          Choose your current availability. Residents can find you when you
+          are marked Available.
+        </p>
+
+        <div
+          style={{
+            display: "flex",
+            gap: "12px",
+            flexWrap: "wrap",
+            marginTop: "20px",
+          }}
+        >
+          {availabilityOptions.map((option) => (
+            <button
+              key={option.value}
+              disabled={updatingAvailability}
+              onClick={() => handleAvailabilityChange(option.value)}
+              style={{
+                padding: "12px 22px",
+                borderRadius: "9px",
+                border: `2px solid ${option.color}`,
+                background:
+                  availability === option.value
+                    ? option.color
+                    : "#FFFFFF",
+                color:
+                  availability === option.value
+                    ? "#FFFFFF"
+                    : option.color,
+                fontWeight: "bold",
+                cursor: updatingAvailability ? "not-allowed" : "pointer",
+                opacity: updatingAvailability ? 0.7 : 1,
+              }}
+            >
+              {option.value}
+            </button>
+          ))}
+        </div>
+
+        {updatingAvailability && (
+          <p style={{ color: "#287bd1" }}>Updating availability...</p>
+        )}
+
+        {availabilityMessage && (
+          <p style={{ color: "#16865D", fontWeight: "600" }}>
+            {availabilityMessage}
+          </p>
+        )}
+
+        {availabilityError && (
+          <p style={{ color: "#DC2626" }}>
+            {availabilityError}
+          </p>
+        )}
+      </section>
 
       {showNotifications && (
         <div
