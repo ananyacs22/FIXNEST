@@ -1,6 +1,6 @@
 
 import { useEffect, useState, useRef } from "react";
-import api from "./api/axios";
+import api, { API_BASE_URL } from "./api/axios";
 
 function ReportIssue({ view = "report" }) {
   // LOGGED-IN USER DETAILS
@@ -1133,7 +1133,7 @@ function ReportIssue({ view = "report" }) {
                 {/* UPLOADED IMAGE */}
                 {issue.image && (
                   <img
-                    src={`http://localhost:5000${issue.image}`}
+                    src={`${API_BASE_URL}${issue.image}`}
                     alt={issue.title}
                     loading="lazy"
                     style={{
