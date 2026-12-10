@@ -457,9 +457,6 @@ router.put("/providers/:id", verifyToken, verifyAdmin, async (req, res) => {
     }
     if (experience !== undefined) provider.experience = experience;
     if (description !== undefined) provider.description = description;
-    if (availability !== undefined) {
-      provider.availability = availability;
-    }
 
     await provider.save();
 

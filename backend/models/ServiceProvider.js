@@ -41,7 +41,7 @@ const serviceProviderSchema = new mongoose.Schema(
     },
     availability: {
       type: String,
-      enum: ["Available", "Busy", "Unavailable"],
+      enum: ["Available", "Unavailable"],
       default: "Available",
     },
     rating: {

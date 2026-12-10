@@ -44,7 +44,6 @@ function ProviderDashboard({ providerUser, onProfile }) {
       await api.patch(
         `/service-requests/notifications/${notificationId}/read`
       );
-
       fetchNotifications();
     } catch (err) {
       console.error("Failed to mark notification as read:", err);
@@ -127,7 +126,6 @@ function ProviderDashboard({ providerUser, onProfile }) {
 
   const availabilityOptions = [
     { value: "Available", color: "#16865D" },
-    { value: "Busy", color: "#D97706" },
     { value: "Unavailable", color: "#DC2626" },
   ];
 
@@ -178,7 +176,14 @@ function ProviderDashboard({ providerUser, onProfile }) {
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: "12px",
+            alignItems: "center",
+            flexWrap: "wrap",
+          }}
+        >
           <button
             onClick={() => {
               setShowNotifications(!showNotifications);
@@ -216,7 +221,17 @@ function ProviderDashboard({ providerUser, onProfile }) {
             )}
           </button>
 
-          <button onClick={onProfile} style={buttonStyle}>
+          <button
+            onClick={onProfile}
+            style={{
+              ...buttonStyle,
+              background: "#173858",
+              color: "#FFFFFF",
+              padding: "12px 24px",
+              fontSize: "15px",
+              border: "2px solid #173858",
+            }}
+          >
             My Profile
           </button>
 
@@ -260,7 +275,7 @@ function ProviderDashboard({ providerUser, onProfile }) {
               disabled={updatingAvailability}
               onClick={() => handleAvailabilityChange(option.value)}
               style={{
-                padding: "12px 22px",
+                padding: "12px 24px",
                 borderRadius: "9px",
                 border: `2px solid ${option.color}`,
                 background:
@@ -292,9 +307,7 @@ function ProviderDashboard({ providerUser, onProfile }) {
         )}
 
         {availabilityError && (
-          <p style={{ color: "#DC2626" }}>
-            {availabilityError}
-          </p>
+          <p style={{ color: "#DC2626" }}>{availabilityError}</p>
         )}
       </section>
 
@@ -312,9 +325,7 @@ function ProviderDashboard({ providerUser, onProfile }) {
           <h2 style={{ marginTop: 0 }}>Notifications 🔔</h2>
 
           {notifications.length === 0 ? (
-            <p style={{ color: "#587087" }}>
-              No notifications yet.
-            </p>
+            <p style={{ color: "#587087" }}>No notifications yet.</p>
           ) : (
             notifications.map((notification) => (
               <div
@@ -377,9 +388,7 @@ function ProviderDashboard({ providerUser, onProfile }) {
           Review requests from residents and respond to them.
         </p>
 
-        {error && (
-          <p style={{ color: "#C0392B" }}>{error}</p>
-        )}
+        {error && <p style={{ color: "#C0392B" }}>{error}</p>}
 
         {loading ? (
           <p style={{ color: "#587087" }}>Loading requests...</p>
