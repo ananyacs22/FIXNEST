@@ -13,8 +13,16 @@ Report community problems, connect with service providers, and track issues from
 ![MongoDB](https://img.shields.io/badge/Database-MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
 
 **REPORT · TRACK · RESOLVE**
+## 🚀 Live Deployment
 
-</div>
+| Component | Platform | Live Link |
+|---|---|---|
+| Frontend | Vercel | [Open FIXNEST Website](https://fixnest-app.vercel.app/) |
+| Backend | Render | [Open FIXNEST API](https://fixnest-0gej.onrender.com) |
+
+**🌐 Live Application:** [https://fixnest-app.vercel.app/](https://fixnest-app.vercel.app/)
+
+**Deployment Status:** Frontend hosted on Vercel and backend hosted on Render.</div>
 
 ---
 
